@@ -3673,7 +3673,6 @@ bash scripts/install.sh --all --burp-mcp</code></pre>
 </div> <!-- end main-content -->
 </div> <!-- end app-container -->
 
-<script src="assets/agents.js"></script>
 <script>
 // ============================================================
 // AGENTIC AI CHAT - Interactive JavaScript
@@ -3684,7 +3683,7 @@ const AGENTS = {
     recon: {
         name: 'Recon Lead Agent',
         role: 'Lead Reconnaissance',
-        skill: AGENT_SKILLS.recon.skill.id,
+        skill: null, // diisi dari assets/agents.json
         avatar: 'R',
         color: 'linear-gradient(135deg, #00d4aa, #3b82f6)',
         textColor: '#060a12',
@@ -3704,7 +3703,7 @@ Gunakan <code>/recon &lt;target&gt;</code> untuk memulai reconnaissance lengkap,
     scanner: {
         name: 'Scanner Agent',
         role: 'Network Scanner',
-        skill: AGENT_SKILLS.scanner.skill.id,
+        skill: null,
         avatar: 'S',
         color: 'linear-gradient(135deg, #3b82f6, #a78bfa)',
         textColor: '#fff',
@@ -3723,7 +3722,7 @@ Gunakan <code>/scan &lt;target&gt;</code> untuk memulai scanning, atau <code>/co
     hunter: {
         name: 'Exploit Hunter Agent',
         role: 'Vuln Hunter',
-        skill: AGENT_SKILLS.hunter.skill.id,
+        skill: null,
         avatar: 'H',
         color: 'linear-gradient(135deg, #f59e0b, #ef4444)',
         textColor: '#fff',
@@ -3744,7 +3743,7 @@ Gunakan <code>/hunt &lt;target&gt;</code> untuk memulai bug hunting.`,
     validator: {
         name: 'Validation Agent',
         role: 'Validator',
-        skill: AGENT_SKILLS.validator.skill.id,
+        skill: null,
         avatar: 'V',
         color: 'linear-gradient(135deg, #a78bfa, #f472b6)',
         textColor: '#fff',
@@ -3763,7 +3762,7 @@ Gunakan <code>/validate &lt;finding-id&gt;</code> untuk memvalidasi temuan, atau
     writer: {
         name: 'Report Writer Agent',
         role: 'Report Lead',
-        skill: AGENT_SKILLS.writer.skill.id,
+        skill: null,
         avatar: 'W',
         color: 'linear-gradient(135deg, #3b82f6, #00d4aa)',
         textColor: '#060a12',
@@ -3782,7 +3781,7 @@ Gunakan <code>/report</code> untuk generate laporan, atau <code>/cvss</code> unt
     mapper: {
         name: 'Framework Mapper Agent',
         role: 'Framework Mapper',
-        skill: AGENT_SKILLS.mapper.skill.id,
+        skill: null,
         avatar: 'M',
         color: 'linear-gradient(135deg, #f472b6, #f59e0b)',
         textColor: '#060a12',
@@ -3860,14 +3859,14 @@ function switchAgentChat(agentKey) {
 
     // Update header
     document.getElementById('chatAgentName').textContent = agent.name;
-    document.getElementById('chatAgentRole').textContent = `${agent.role} — Skill: ${agent.skill.name} — ${getAgentTools(agentKey)}`;
+    document.getElementById('chatAgentRole').textContent = `${agent.role} — Skill: ${agent.skill ? agent.skill.name : 'memuat…'} — ${getAgentTools(agentKey)}`;
     document.getElementById('chatAvatar').style.background = agent.color;
     document.getElementById('chatAvatar').style.color = agent.textColor;
     document.getElementById('chatAvatar').textContent = agent.avatar;
 
     // Link chat nyata mengikuti agent aktif
     const realChat = document.getElementById('realChatLink');
-    if (realChat) realChat.href = '/chat/?agent=' + encodeURIComponent(agentKey);
+    if (realChat) realChat.href = new URL('chat/?agent=' + encodeURIComponent(agentKey), document.baseURI).href;
 
     // Update sidebar selection
     document.querySelectorAll('.agent-item').forEach(item => item.classList.remove('active'));
@@ -3876,7 +3875,7 @@ function switchAgentChat(agentKey) {
     // Clear and show welcome
     const messagesContainer = document.getElementById('chatMessages');
     messagesContainer.innerHTML = `
-        <div class="message-system">&#128640; ${agent.name} is online · custom skill: ${agent.skill.name}</div>
+        <div class="message-system">&#128640; ${agent.name} is online · custom skill: ${agent.skill ? agent.skill.name : 'memuat…'}</div>
         <div class="message agent">
             <div class="message-avatar" style="background:${agent.color};color:${agent.textColor};">${agent.avatar}</div>
             <div class="message-content">
@@ -3895,6 +3894,7 @@ function switchAgentChat(agentKey) {
 }
 
 function renderSkillCard(agent) {
+    if (!agent.skill) return '';
     return `<div style="margin-top:14px;padding:12px 14px;border-left:3px solid var(--accent);background:rgba(0,212,170,0.06);border-radius:6px;">
         <div style="font-weight:600;color:var(--accent);margin-bottom:4px;">&#9889; ${agent.skill.name}</div>
         <div style="font-size:13px;color:var(--ink-dim);margin-bottom:8px;">${agent.skill.summary}</div>
@@ -3933,7 +3933,7 @@ function exportChat() {
 
 function showAgentInfo() {
     const agent = AGENTS[currentAgent];
-    showToast(`${agent.name}: ${agent.skill.name}`, 'info');
+    showToast(`${agent.name}: ${agent.skill ? agent.skill.name : 'memuat…'}`, 'info');
 }
 
 // ============================================================
@@ -4106,6 +4106,7 @@ function generateAgentResponse(message, agentKey) {
     const cmd = message.split(' ')[0];
 
     if (cmd === '/skill') {
+        if (!agent.skill) return 'Skill agent masih dimuat. Coba lagi sebentar.';
         return `<strong>${agent.skill.name}</strong><br><br>
         ${agent.skill.summary}<br><br>
         <strong>Langkah kerja:</strong><br>
@@ -4315,9 +4316,23 @@ document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 // ============================================================
 // INIT
 // ============================================================
+async function loadAgentSkills() {
+    const res = await fetch(new URL('assets/agents.json', document.baseURI), { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    Object.keys(AGENTS).forEach((key) => {
+        if (data[key] && data[key].skill) AGENTS[key].skill = data[key].skill.id;
+    });
+}
+
+// Satu sumber skill: assets/agents.json, dipakai juga oleh Worker.
+
 document.addEventListener('DOMContentLoaded', () => {
     // Initialize chat
     switchAgentChat('recon');
+    loadAgentSkills()
+        .then(() => switchAgentChat(currentAgent))
+        .catch(() => showToast('Skill agent gagal dimuat', 'info'));
 
     // Show welcome toast
     setTimeout(() => {
@@ -4325,7 +4340,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 500);
 });
 </script>
-<a id="realChatLink" href="/chat/?agent=recon" style="position:fixed;bottom:16px;right:16px;z-index:9999;padding:10px 14px;border-radius:8px;background:#00d4aa;color:#060a12;font-family:Inter,sans-serif;font-weight:600;font-size:13px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.4);">Real AI chat →</a>
+<a id="realChatLink" href="chat/?agent=recon" style="position:fixed;bottom:16px;right:16px;z-index:9999;padding:10px 14px;border-radius:8px;background:#00d4aa;color:#060a12;font-family:Inter,sans-serif;font-weight:600;font-size:13px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.4);">Real AI chat →</a>
 
 </body>
 </html>

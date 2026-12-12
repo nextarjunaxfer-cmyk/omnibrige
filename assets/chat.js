@@ -4,6 +4,15 @@
 
   const isEN = (document.documentElement.lang || 'id').toLowerCase().startsWith('en');
 
+  // Work from the script location, so the site also runs under a subpath
+  // such as /omnibrige/. chat/ and chat/en/ both resolve to <site>/assets/.
+  const scriptSrc = (document.currentScript && document.currentScript.src) || '';
+  const assetsBase = scriptSrc ? new URL('.', scriptSrc) : new URL('assets/', document.baseURI);
+  const agentsUrl = new URL('agents.json', assetsBase).toString();
+  const apiUrl = (path) => new URL('../api/' + path, assetsBase).toString();
+  // NVIDIA server: the OpenAI-compatible base the chat expects by default.
+  const NVIDIA_BASE = 'https://integrate.api.nvidia.com/v1';
+
   const L = isEN
     ? {
         copy: 'Copy', paste: 'Paste', copied: 'Copied', copyFailed: 'Copy failed',
@@ -14,30 +23,25 @@
         input: 'Input', output: 'Output', estimated: 'estimate',
         estTitle: 'Estimate from the text length (4 characters per token).',
         realTitle: 'Numbers from the server.',
-        needSetup: 'Set the server URL and an API key first.',
-        saved: 'Settings saved.', testing: 'Testing the connection…',
-        testOk: (n) => 'Connected. ' + n + ' models are available.',
-        testFail: (m) => 'Connection failed: ' + m,
+        saved: 'Settings saved.', testing: (w) => 'Testing the connection to ' + w + '…',
+        testOk: (n, w) => 'Connected to ' + w + '. ' + n + ' models are available.',
+        testFail: (m, w) => 'Connection to ' + w + ' failed: ' + m,
         stopped: 'Stopped.', newChat: 'New chat', thinking: 'Reasoning',
         tool: 'Tool', running: 'Running…', step: 'Step',
-        models: 'Models', model: 'Model', base: 'Server URL (OpenAI compatible)',
-        key: 'API key', keyHint: 'Kept only while this tab is open. Enter it again after a page reload.',
-        system: 'System prompt (optional)', toolsLabel: 'Let the agent use tools (calculator, time, fetch URL)',
-        save: 'Save', test: 'Test connection', close: 'Close', settings: 'Settings',
         toolsOn: 'Tools on. The server may hold the stream until the answer is complete.',
         toolsOff: 'Tools off. The answer streams directly.',
         retry: 'Retry',
         failed: 'This reply failed.',
         keyNeeded: 'The API key is not kept after a page reload. Open Settings and enter it again to continue.',
-        welcome: 'The agent talks to your own OmniBridge server. Open Settings, paste the server URL and an sk-omni- key, then ask anything.',
-        notSet: 'Not set up yet', ready: 'Ready',
+        welcome: 'The agent talks to the NVIDIA server. Open Settings to check the server URL and key, then ask anything.',
+        ready: 'Ready',
         errAuth: 'The server rejected the API key (401/403).',
         errCors: 'The browser could not reach the server. Check the URL, and allow CORS on the server.',
         errGeneric: 'Request failed: ',
         noTools: 'This model does not accept tools. The agent continues without them.',
         stepLimit: 'Step limit reached. The agent stopped to avoid a loop.',
         emptyReply: 'The server sent an empty reply. Check the model, the account, and the server log.',
-        modelPh: 'gemini-3.6-flash', basePh: 'http://localhost:8000/v1',
+        modelPh: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
         clearChat: 'Clear this conversation?',
       }
     : {
@@ -49,30 +53,25 @@
         input: 'Input', output: 'Output', estimated: 'perkiraan',
         estTitle: 'Perkiraan dari panjang teks (4 karakter per token).',
         realTitle: 'Angka dari server.',
-        needSetup: 'Isi alamat server dan API key dulu.',
-        saved: 'Pengaturan tersimpan.', testing: 'Menguji koneksi…',
-        testOk: (n) => 'Tersambung. ' + n + ' model tersedia.',
-        testFail: (m) => 'Koneksi gagal: ' + m,
+        saved: 'Pengaturan tersimpan.', testing: (w) => 'Menguji koneksi ke ' + w + '…',
+        testOk: (n, w) => 'Tersambung ke ' + w + '. ' + n + ' model tersedia.',
+        testFail: (m, w) => 'Koneksi ke ' + w + ' gagal: ' + m,
         stopped: 'Dihentikan.', newChat: 'Chat baru', thinking: 'Penalaran',
         tool: 'Alat', running: 'Menjalankan…', step: 'Langkah',
-        models: 'Model', model: 'Model', base: 'Alamat server (kompatibel OpenAI)',
-        key: 'API key', keyHint: 'Hanya tersimpan selama tab ini terbuka. Isi lagi setelah halaman dimuat ulang.',
-        system: 'Prompt sistem (opsional)', toolsLabel: 'Izinkan agen memakai alat (kalkulator, waktu, ambil URL)',
-        save: 'Simpan', test: 'Uji koneksi', close: 'Tutup', settings: 'Pengaturan',
         toolsOn: 'Alat aktif. Server bisa menahan stream sampai jawaban selesai.',
         toolsOff: 'Alat mati. Jawaban di-stream langsung.',
         retry: 'Coba lagi',
         failed: 'Balasan ini gagal.',
         keyNeeded: 'API key tidak tersimpan setelah halaman dimuat ulang. Buka Pengaturan dan masukkan kunci lagi untuk melanjutkan.',
-        welcome: 'Agen ini bicara ke server OmniBridge Anda sendiri. Buka Pengaturan, tempel alamat server dan kunci sk-omni, lalu tanya apa saja.',
-        notSet: 'Belum diatur', ready: 'Siap',
+        welcome: 'Agen ini bicara ke server NVIDIA. Buka Pengaturan untuk memeriksa alamat server dan kunci, lalu tanya apa saja.',
+        ready: 'Siap',
         errAuth: 'Server menolak API key (401/403).',
         errCors: 'Peramban tidak bisa menghubungi server. Periksa alamatnya, dan izinkan CORS di server.',
         errGeneric: 'Permintaan gagal: ',
         noTools: 'Model ini tidak menerima alat. Agen lanjut tanpa alat.',
         stepLimit: 'Batas langkah tercapai. Agen berhenti agar tidak berputar.',
         emptyReply: 'Server mengirim balasan kosong. Periksa model, akun, dan log server.',
-        modelPh: 'gemini-3.6-flash', basePh: 'http://localhost:8000/v1',
+        modelPh: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
         clearChat: 'Hapus percakapan ini?',
       };
 
@@ -99,10 +98,11 @@
     : 'Anda adalah agen OmniBridge, asisten yang teliti. Jawab dalam bahasa yang dipakai pengguna. Pakai alat bila membantu: calculate untuk hitungan, current_time untuk tanggal, fetch_url untuk membaca halaman. Jangan mengarang hasil alat. Jawab singkat dan jelas, dan pakai blok kode berpagar untuk kode.';
 
   /* ---------- Agent skill ---------- */
-  const AGENT_META = window.AGENT_SKILLS || {};
+  // One source: assets/agents.json, shared with the Worker prompt.
+  let AGENT_META = {};
+  let agentKeys = [];
   const AGENT_STORE = 'omnibridge-active-agent-v1';
   const agentLang = isEN ? 'en' : 'id';
-  const agentKeys = Object.keys(AGENT_META);
 
   const readAgent = () => {
     let fromUrl = '';
@@ -114,40 +114,16 @@
     } catch { /* mode privat */ }
     return agentKeys[0] || '';
   };
-  let activeAgent = readAgent();
+  let activeAgent = '';
 
   const agentEntry = (key) => AGENT_META[key || activeAgent] || null;
   const agentLabel = (key) => {
     const a = agentEntry(key);
     return a ? (a.name[agentLang] || a.name.id) : '';
   };
-  const agentRoleText = (key) => {
-    const a = agentEntry(key);
-    return a ? (a.role[agentLang] || a.role.id) : '';
-  };
   const agentSkillText = (key) => {
     const a = agentEntry(key);
     return a ? (a.skill[agentLang] || a.skill.id) : null;
-  };
-
-  const agentSystemPrompt = () => {
-    const s = agentSkillText();
-    if (!s) return DEFAULT_SYSTEM;
-    const steps = s.steps
-      .map((step, i) => (i + 1) + '. ' + step.replace(/<[^>]+>/g, ''))
-      .join('\n');
-    if (isEN) {
-      return 'You are ' + agentLabel() + ' (' + agentRoleText() + '), one agent in the OmniBridge Cybersecurity Command Center.\n'
-        + 'Your skill: ' + s.name + '. ' + s.summary + '\n'
-        + 'Work steps:\n' + steps + '\n'
-        + 'Rules: help only with testing on systems the user is authorized to test. Never invent tool results or response codes. '
-        + 'Say clearly when a step needs a real tool or permission you do not have. Answer in the language the user writes in. Keep answers short and clear.';
-    }
-    return 'Anda adalah ' + agentLabel() + ' (' + agentRoleText() + '), satu agen di Cybersecurity Command Center OmniBridge.\n'
-      + 'Skill Anda: ' + s.name + '. ' + s.summary + '\n'
-      + 'Langkah kerja:\n' + steps + '\n'
-      + 'Aturan: bantu hanya untuk pengujian pada sistem yang pengguna punya izin. Jangan mengarang hasil alat atau response code. '
-      + 'Sebutkan dengan jelas bila satu langkah butuh alat atau izin yang tidak tersedia. Jawab dalam bahasa yang dipakai pengguna. Jawab singkat dan jelas.';
   };
 
   const TOOLS = [
@@ -231,7 +207,7 @@
   /* ---------- Config ---------- */
   const readCfg = () => {
     // Empty baseUrl/key means: use the site's own /api/chat proxy (secret server-side).
-    const fallback = { baseUrl: '', apiKey: '', model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', system: '', tools: true };
+    const fallback = { baseUrl: NVIDIA_BASE, apiKey: '', model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', system: '', tools: true };
     try {
       const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
       // Kunci API tidak pernah disimpan. Hapus sisa dari versi lama.
@@ -255,9 +231,8 @@
 
   const paintConn = () => {
     const useProxy = !cfg.baseUrl || !cfg.apiKey;
-    const ready = !useProxy || true;
-    if (connText) connText.textContent = ready ? cfg.model + ' · ' + (useProxy ? L.ready + ' (proxy)' : L.ready) : L.notSet;
-    if (connDot) connDot.className = 'dot' + (ready ? ' ok' : '');
+    if (connText) connText.textContent = cfg.model + ' · ' + L.ready + (useProxy ? ' (proxy)' : '');
+    if (connDot) connDot.className = 'dot ok';
     if (modelLabel) modelLabel.textContent = cfg.model || L.modelPh;
     if (endpointLabel) endpointLabel.textContent = useProxy ? '/api/chat (server proxy)' : cfg.baseUrl;
   };
@@ -565,13 +540,22 @@
   const joinUrl = (base, path) => String(base || '').replace(/\/+$/, '') + path;
 
   const request = async (messages, signal) => {
-    const body = { model: cfg.model, messages, stream: true, temperature: 0.7 };
+    const useProxy = !cfg.baseUrl || !cfg.apiKey;
+    const body = { model: cfg.model, stream: true, temperature: 0.7, agent: activeAgent || undefined, lang: isEN ? 'en' : 'id' };
     const useTools = cfg.tools !== false;
     if (useTools) body.tools = TOOLS;
 
+    if (useProxy) {
+      // The Worker adds the agent system prompt from body.agent.
+      body.messages = messages;
+    } else {
+      // Direct mode: the visitor's own server gets its prompt from this page.
+      const sys = [cfg.system, DEFAULT_SYSTEM].filter(Boolean).join('\n\n');
+      body.messages = [{ role: 'system', content: sys }].concat(messages);
+    }
+
     const send = async (payload) => {
-      const useProxy = !cfg.baseUrl || !cfg.apiKey;
-      const url = useProxy ? '/api/chat' : joinUrl(cfg.baseUrl, '/chat/completions');
+      const url = useProxy ? apiUrl('chat') : joinUrl(cfg.baseUrl, '/chat/completions');
       const headers = useProxy
         ? { 'Content-Type': 'application/json' }
         : { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiKey };
@@ -763,7 +747,13 @@
     head.className = 'msg-head';
     const who = document.createElement('span');
     who.className = 'msg-who';
-    who.textContent = msg.role === 'user' ? L.whoUser : L.whoBot;
+    if (msg.role === 'user') {
+      who.textContent = L.whoUser;
+    } else {
+      const key = msg.agent || activeAgent;
+      const s = agentSkillText(key);
+      who.textContent = agentLabel(key) ? agentLabel(key) + (s ? ' · ' + s.name : '') : L.whoBot;
+    }
     const count = document.createElement('span');
     count.className = 'msg-tokens';
     count.textContent = fmt(msg.usage ? msg.usage.completion_tokens : est(msg.content)) + ' ' + L.tokens;
@@ -850,13 +840,8 @@
     recomputeBudget();
   };
 
-  const apiMessages = () => {
-    const base = agentSystemPrompt();
-    const extra = cfg.system ? (isEN ? '\n\nExtra instruction from the user:\n' : '\n\nTambahan dari pengguna:\n') + cfg.system : '';
-    return [{ role: 'system', content: base + extra }].concat(
-      history.map((m) => ({ role: m.role, content: m.content })),
-    );
-  };
+  // The proxy builds the agent system prompt on the server. Send history only.
+  const apiMessages = () => history.map((m) => ({ role: m.role, content: m.content }));
 
   /* ---------- Kirim ---------- */
   const setBusy = (on) => {
@@ -986,13 +971,13 @@
 
     if (!finalText && !steps.length) {
       setStatus(L.emptyReply, true);
-      history.push({ role: 'assistant', content: '', steps: [], failed: true, error: L.emptyReply });
+      history.push({ role: 'assistant', content: '', steps: [], failed: true, error: L.emptyReply, agent: activeAgent });
       bubble.article.remove();
       addBubble(history[history.length - 1]);
       saveHistory();
       return;
     }
-    history.push({ role: 'assistant', content: finalText, steps, usage: usage || undefined });
+    history.push({ role: 'assistant', content: finalText, steps, usage: usage || undefined, agent: activeAgent });
     bubble.count.textContent = fmt(usage ? usage.completion_tokens : est(finalText)) + ' ' + L.tokens;
     saveHistory();
     recomputeBudget();
@@ -1006,7 +991,7 @@
 
     if (aborted) {
       if (partial || data.length) {
-        history.push({ role: 'assistant', content: partial, steps: data });
+        history.push({ role: 'assistant', content: partial, steps: data, agent: activeAgent });
         saveHistory();
         recomputeBudget();
       } else {
@@ -1018,7 +1003,7 @@
 
     const message = friendlyError(err);
     setStatus(message, true);
-    history.push({ role: 'assistant', content: partial, steps: data, failed: true, error: message });
+    history.push({ role: 'assistant', content: partial, steps: data, failed: true, error: message, agent: activeAgent });
     bubble.article.remove();
     addBubble(history[history.length - 1]);
     saveHistory();
@@ -1096,11 +1081,13 @@
     const apiKey = cfgKey.value.trim();
     const useProxy = !baseUrl || !apiKey;
     const btn = document.getElementById('testBtn');
+    // Say which server is tested: the NVIDIA server through the site proxy, or the URL in the field.
+    const where = useProxy ? (isEN ? 'the NVIDIA server' : 'server NVIDIA') : baseUrl;
     btn.disabled = true;
-    setSettingsStatus(L.testing);
+    setSettingsStatus(L.testing(where));
     try {
       const res = useProxy
-        ? await fetch('/api/models')
+        ? await fetch(apiUrl('models'))
         : await fetch(joinUrl(baseUrl, '/models'), { headers: { Authorization: 'Bearer ' + apiKey } });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
@@ -1113,11 +1100,11 @@
           modelList.appendChild(opt);
         });
       }
-      setSettingsStatus(L.testOk(models.length), 'ok');
+      setSettingsStatus(L.testOk(models.length, where), 'ok');
       if (models.length && !cfgModel.value.trim()) cfgModel.value = models[0];
     } catch (err) {
       const msg = (err instanceof TypeError || (err && err.name === 'TypeError')) ? L.errCors : (err.message || String(err));
-      setSettingsStatus(L.testFail(msg), 'err');
+      setSettingsStatus(L.testFail(msg, where), 'err');
     } finally {
       btn.disabled = false;
     }
@@ -1193,6 +1180,14 @@
   });
 
   /* ---------- Pilih agen ---------- */
+  const loadAgents = async () => {
+    const res = await fetch(agentsUrl, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    AGENT_META = await res.json();
+    agentKeys = Object.keys(AGENT_META);
+    activeAgent = readAgent();
+  };
+
   const paintAgent = () => {
     if (agentSelect) {
       agentSelect.innerHTML = '';
@@ -1233,12 +1228,19 @@
   } catch { /* mode privat */ }
 
   paintConn();
-  paintAgent();
   paintBudget();
   if (quickTools) quickTools.checked = cfg.tools !== false;
-  replay();
   refreshDraft();
   settingsBtn.setAttribute('aria-expanded', String(!settings.hidden));
+
+  loadAgents().then(() => {
+    paintAgent();
+    replay();
+  }).catch(() => {
+    paintAgent();
+    replay();
+    setStatus(isEN ? 'Agent skills could not load.' : 'Skill agent gagal dimuat.', true);
+  });
   if (!cfg.apiKey) {
     setStatus(history.length ? L.keyNeeded : L.welcome, true);
   }
