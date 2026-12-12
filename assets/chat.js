@@ -176,7 +176,8 @@
 
   /* ---------- Config ---------- */
   const readCfg = () => {
-    const fallback = { baseUrl: 'http://localhost:8000/v1', apiKey: '', model: 'gemini-3.6-flash', system: '', tools: true };
+    // Empty baseUrl/key means: use the site's own /api/chat proxy (secret server-side).
+    const fallback = { baseUrl: '', apiKey: '', model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', system: '', tools: true };
     try {
       const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
       // Kunci API tidak pernah disimpan. Hapus sisa dari versi lama.
@@ -199,11 +200,12 @@
   let cfg = readCfg();
 
   const paintConn = () => {
-    const ready = !!(cfg.baseUrl && cfg.apiKey);
-    if (connText) connText.textContent = ready ? cfg.model + ' · ' + L.ready : L.notSet;
+    const useProxy = !cfg.baseUrl || !cfg.apiKey;
+    const ready = !useProxy || true;
+    if (connText) connText.textContent = ready ? cfg.model + ' · ' + (useProxy ? L.ready + ' (proxy)' : L.ready) : L.notSet;
     if (connDot) connDot.className = 'dot' + (ready ? ' ok' : '');
     if (modelLabel) modelLabel.textContent = cfg.model || L.modelPh;
-    if (endpointLabel) endpointLabel.textContent = cfg.baseUrl || L.basePh;
+    if (endpointLabel) endpointLabel.textContent = useProxy ? '/api/chat (server proxy)' : cfg.baseUrl;
   };
 
   const fillSettings = () => {
@@ -513,15 +515,15 @@
     const useTools = cfg.tools !== false;
     if (useTools) body.tools = TOOLS;
 
-    const send = async (payload) => fetch(joinUrl(cfg.baseUrl, '/chat/completions'), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + cfg.apiKey,
-      },
-      body: JSON.stringify(payload),
-      signal,
-    });
+    const send = async (payload) => {
+      const useProxy = !cfg.baseUrl || !cfg.apiKey;
+      const url = useProxy ? '/api/chat' : joinUrl(cfg.baseUrl, '/chat/completions');
+      const headers = useProxy
+        ? { 'Content-Type': 'application/json' }
+        : { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiKey };
+      return fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal });
+    };
+
 
     let res = await send(body);
     if (!res.ok && useTools && (res.status === 400 || res.status === 422)) {
@@ -1015,7 +1017,7 @@
     if (busy) return;
     const text = input.value.trim();
     if (!text) { setStatus(L.empty); return; }
-    if (!cfg.baseUrl || !cfg.apiKey) { setStatus(L.needSetup); openSettings(); return; }
+    // No visitor key needed: request() falls back to the same-site /api/chat proxy.
     if (tokensIn + est(text) > LIMIT) { setStatus(L.overIn); return; }
     if (tokensOut >= LIMIT) { setStatus(L.overOut); return; }
 
@@ -1037,12 +1039,14 @@
   const testConnection = async () => {
     const baseUrl = cfgBase.value.trim().replace(/\/+$/, '');
     const apiKey = cfgKey.value.trim();
-    if (!baseUrl || !apiKey) { setSettingsStatus(L.needSetup, 'err'); return; }
+    const useProxy = !baseUrl || !apiKey;
     const btn = document.getElementById('testBtn');
     btn.disabled = true;
     setSettingsStatus(L.testing);
     try {
-      const res = await fetch(joinUrl(baseUrl, '/models'), { headers: { Authorization: 'Bearer ' + apiKey } });
+      const res = useProxy
+        ? await fetch('/api/models')
+        : await fetch(joinUrl(baseUrl, '/models'), { headers: { Authorization: 'Bearer ' + apiKey } });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       const models = (data.data || data.models || []).map((m) => m.id || m.name).filter(Boolean);
