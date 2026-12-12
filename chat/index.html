@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chat Agen — OmniBridge</title>
+<meta name="description" content="Tampilan chat agen OmniBridge: input dan output sampai 1 juta token, dengan tombol salin dan tempel di setiap pesan." />
+<link rel="stylesheet" href="../assets/styles.css" />
+<link rel="stylesheet" href="../assets/chat.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+<a class="skip" href="#main">Lompat ke konten</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">⚡</span>
+      <span class="brand-text">OmniBridge</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
+      <a href="../index.html#fitur">Fitur</a>
+      <a href="../index.html#api">API</a>
+      <a href="../index.html#mulai">Mulai</a>
+      <a class="nav-desktop" href="../desktop/">Desktop</a>
+      <a class="is-active" href="./" aria-current="page">Chat</a>
+      <a class="nav-github" href="https://github.com/lautaeferdinandus831021-lgtm/Free-Gemini-pro-API" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="lang" href="en/" hreflang="en" aria-label="English version" title="English version">EN</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/lautaeferdinandus831021-lgtm/Free-Gemini-pro-API" target="_blank" rel="noopener">GitHub</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="chat-main">
+  <div class="wrap chat-wrap">
+    <div class="chat-head">
+      <h1>Chat <span class="grad">agen</span></h1>
+      <p class="lead">Satu kotak untuk bertanya ke agen OmniBridge. Batas input dan output masing-masing 1.000.000 token.</p>
+      <p class="chat-note"><span class="dot" aria-hidden="true"></span> Pratinjau tampilan. Balasan masih contoh.</p>
+    </div>
+
+    <section class="chat-panel" aria-label="Chat agen OmniBridge">
+      <div class="chat-budget">
+        <div class="budget" data-budget="in">
+          <div class="budget-top">
+            <span class="budget-label">Input</span>
+            <span class="budget-num"><b data-in-used>0</b> / <span data-in-max>1.000.000</span> token</span>
+          </div>
+          <div class="bar" role="img" aria-label="Pemakaian token input"><i data-in-bar></i></div>
+        </div>
+
+        <div class="budget" data-budget="out">
+          <div class="budget-top">
+            <span class="budget-label">Output</span>
+            <span class="budget-num"><b data-out-used>0</b> / <span data-out-max>1.000.000</span> token</span>
+          </div>
+          <div class="bar" role="img" aria-label="Pemakaian token output"><i data-out-bar></i></div>
+        </div>
+      </div>
+
+      <div class="chat-log" id="chatLog" aria-live="polite">
+        <p class="chat-empty" id="chatEmpty">Belum ada pesan. Tulis di bawah untuk mulai. Setiap pesan punya tombol salin dan tempel.</p>
+      </div>
+
+      <form class="composer" id="composer" novalidate>
+        <label class="sr-only" for="msg">Pesan untuk agen</label>
+        <textarea id="msg" name="msg" rows="3" placeholder="Tulis pesan… (Enter untuk kirim, Shift+Enter untuk baris baru)" autocomplete="off"></textarea>
+
+        <div class="composer-bar">
+          <span class="composer-meta" id="draftMeta">0 token · 1.000.000 token</span>
+          <div class="composer-actions">
+            <button class="chip-btn" type="button" data-composer-paste>Tempel</button>
+            <button class="chip-btn" type="button" data-composer-copy>Salin</button>
+            <button class="chip-btn" type="button" id="clearBtn">Bersihkan</button>
+            <button class="btn btn-primary btn-sm" type="submit" id="sendBtn" disabled>Kirim</button>
+          </div>
+        </div>
+        <p class="chat-status" id="chatStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⚡</span>
+      <span class="brand-text">OmniBridge</span>
+    </div>
+    <p>Free Gemini Pro API · Proyek open source dengan lisensi MIT.</p>
+    <p class="muted"><a class="inline-link" href="../index.html">Kembali ke halaman utama</a></p>
+    <p class="muted"><a class="inline-link" href="../desktop/">Lihat versi desktop (tata letak tetap)</a></p>
+  </div>
+</footer>
+
+<script src="../assets/app.js"></script>
+<script src="../assets/chat.js"></script>
+</body>
+</html>

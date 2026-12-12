@@ -1,0 +1,95 @@
+/* Halaman chat agen */
+.chat-main{padding:42px 0 72px}
+.chat-wrap{max-width:960px}
+.chat-head{text-align:center;margin-bottom:26px}
+.chat-head h1{font-size:clamp(1.8rem,4vw,2.6rem)}
+.chat-head .lead{max-width:640px;margin:0 auto 10px}
+.chat-note{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.8rem;color:var(--muted);
+  border:1px solid var(--line);background:var(--panel);
+  padding:6px 12px;border-radius:999px;
+}
+.chat-note .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan)}
+
+.chat-panel{
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:rgba(255,255,255,.03);overflow:hidden;
+  display:flex;flex-direction:column;
+}
+
+/* Anggaran token */
+.chat-budget{
+  display:flex;gap:12px;flex-wrap:wrap;
+  padding:14px 16px;border-bottom:1px solid var(--line);
+  background:rgba(8,8,16,.55);
+}
+.budget{
+  flex:1 1 240px;min-width:0;
+  border:1px solid var(--line);background:var(--panel);
+  border-radius:10px;padding:9px 12px;
+}
+.budget-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:.76rem;color:var(--muted)}
+.budget-label{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.68rem}
+.budget-num{font-variant-numeric:tabular-nums}
+.budget-num b{color:var(--text);font-weight:700}
+.bar{height:5px;border-radius:999px;background:rgba(255,255,255,.08);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--indigo),var(--purple));transition:width .18s}
+.budget.is-over{border-color:rgba(239,68,68,.5)}
+.budget.is-over .bar i{background:linear-gradient(90deg,#f97316,#ef4444)}
+.budget.is-over .budget-num b{color:#fca5a5}
+
+/* Riwayat chat */
+.chat-log{
+  display:flex;flex-direction:column;gap:14px;
+  padding:18px;height:clamp(240px,44vh,420px);overflow-y:auto;
+  scrollbar-width:thin;
+}
+.chat-empty{margin:auto;text-align:center;color:var(--muted);font-size:.9rem;max-width:420px}
+.msg{
+  border:1px solid var(--line);background:rgba(255,255,255,.04);
+  border-radius:12px;padding:11px 13px;max-width:min(100%,720px);
+}
+.msg-user{
+  margin-left:auto;
+  background:rgba(99,102,241,.13);border-color:rgba(129,140,248,.36);
+}
+.msg-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.msg-who{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.msg-tokens{font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.msg-actions{margin-left:auto;display:flex;gap:6px}
+.msg-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.94rem}
+
+/* Tombol kecil */
+.chip-btn{
+  background:var(--panel);border:1px solid var(--line);color:var(--text);
+  font-family:inherit;font-size:.74rem;font-weight:600;line-height:1.5;
+  padding:3px 10px;border-radius:999px;cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.chip-btn:hover{background:var(--panel-2);border-color:rgba(255,255,255,.22)}
+.chip-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* Kotak tulis */
+.composer{border-top:1px solid var(--line);padding:12px 14px 14px;background:rgba(8,8,16,.55)}
+.composer textarea{
+  width:100%;min-height:68px;max-height:220px;resize:vertical;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);font-family:inherit;font-size:.95rem;line-height:1.55;
+  padding:10px 12px;
+}
+.composer textarea:focus{outline:none;border-color:rgba(160,140,255,.6);box-shadow:0 0 0 3px rgba(129,140,248,.16)}
+.composer-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
+.composer-meta{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.composer-meta.is-over{color:#fca5a5}
+.composer-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.composer-actions .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.chat-status{font-size:.78rem;color:#a5b4fc;margin:8px 0 0;min-height:1.1em}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+@media (max-width:620px){
+  .chat-log{height:52vh;padding:14px}
+  .msg{max-width:100%}
+  .msg-actions{margin-left:0;width:100%}
+  .composer-actions{margin-left:0;width:100%;justify-content:flex-end}
+}
