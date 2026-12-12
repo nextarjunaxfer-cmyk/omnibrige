@@ -1,0 +1,13 @@
+{
+  "name": "omnibridge-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Static site and AI agent chat for OmniBridge",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/chat-stream.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.2.0"
+  }
+}
