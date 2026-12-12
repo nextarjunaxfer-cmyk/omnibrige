@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1240" />
+<title>OmniBridge — Desktop Mode (Free Gemini Pro API)</title>
+<meta name="description" content="Desktop version of the OmniBridge site with a fixed layout: Gemini, DeepSeek, and ChatGPT behind one endpoint that speaks OpenAI and Anthropic." />
+<link rel="stylesheet" href="../../assets/styles.css" />
+<link rel="stylesheet" href="../../assets/desktop.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+<script>
+  try {
+    var z = parseInt(localStorage.getItem('omnibridge-zoom'), 10);
+    if (z >= 70 && z <= 130) document.body.style.zoom = String(z / 100);
+  } catch (e) {}
+</script>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">⚡</span>
+      <span class="brand-text">OmniBridge</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+      <a href="#fitur">Features</a>
+      <a href="#arsitektur">Architecture</a>
+      <a href="#mulai">Get started</a>
+      <a href="#api">API</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#deploy">Deploy</a>
+      <a href="#keamanan">Security</a>
+    </nav>
+
+    <div class="nav-actions">
+      <div class="lang-group" aria-label="Language">
+        <a class="lang" href="../" hreflang="id" lang="id" title="Versi bahasa Indonesia">ID</a>
+        <span class="lang is-active" aria-current="true">EN</span>
+      </div>
+      <a class="lang" href="../../en/" title="Responsive version (phone and tablet)">Responsive</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/lautaeferdinandus831021-lgtm/Free-Gemini-pro-API" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-inner desktop-hero">
+      <div>
+        <p class="mode-note"><span class="dot"></span> Desktop mode · fixed layout</p>
+        <p class="pill"><span class="dot"></span> Free · Open source · MIT license</p>
+        <h1>One API for <span class="grad">Gemini, DeepSeek, and ChatGPT.</span></h1>
+        <p class="lead">
+          OmniBridge is an AI proxy that runs on your own server. It translates Gemini, DeepSeek, and
+          ChatGPT web sessions into standard OpenAI and Anthropic endpoints. Change one URL and your
+          code keeps working.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#mulai">Start in 5 minutes</a>
+          <a class="btn btn-ghost" href="#api">See the API reference</a>
+        </div>
+        <dl class="stats">
+          <div><dt>59</dt><dd>automated tests passing</dd></div>
+          <div><dt>3</dt><dd>providers in one API</dd></div>
+          <div><dt>2</dt><dd>formats: OpenAI &amp; Anthropic</dd></div>
+          <div><dt>100%</dt><dd>self-hosted</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero-code">
+        <div class="code" data-lang="bash">
+          <div class="code-head">
+            <span class="code-title">Terminal</span>
+            <button class="copy" type="button" data-copy>Copy</button>
+          </div>
+          <pre><code><span class="c"># run it with Docker</span>
+docker compose up -d
+
+<span class="c"># then open the admin dashboard</span>
+open http://localhost:8000/admin
+
+<span class="c"># test the endpoint with the OpenAI format</span>
+curl http://localhost:8000/v1/chat/completions \
+  -H "Authorization: Bearer sk-omni-xxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"gemini-3.6-flash",
+       "messages":[{"role":"user","content":"Hello!"}],
+       "stream":true}'</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="fitur">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Features</p>
+        <h2>What you get</h2>
+        <p class="section-sub">Every main feature of the repo, gathered on one page.</p>
+      </div>
+
+      <div class="grid grid-3">
+        <article class="card">
+          <span class="ico">🌐</span>
+          <h3>Multi-provider</h3>
+          <p>One server for Google Gemini, DeepSeek V3 &amp; R1, and ChatGPT web sessions.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🧩</span>
+          <h3>Chrome extension</h3>
+          <p>An auto-sync extension rotates your Gemini and ChatGPT cookies with no manual step.</p>
+        </article>
+        <article class="card">
+          <span class="ico">👑</span>
+          <h3>Gemini 4 Argon &amp; Hydrogen</h3>
+          <p>Support for experimental models and two-tier leader–worker orchestration.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🛠️</span>
+          <h3>Tool calling</h3>
+          <p>Firm bracket parsing and full JSON Schema injection for multi-turn conversations.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🧠</span>
+          <h3>DeepSeek PoW solver</h3>
+          <p>A pure-Python 23-round Keccak-f[1600] solver handles <code>DeepSeekHashV1</code>.</p>
+        </article>
+        <article class="card">
+          <span class="ico">💡</span>
+          <h3>Reasoning stream</h3>
+          <p><code>reasoning_content</code> tokens arrive in real time for DeepSeek-R1 and Gemini Extended.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🤝</span>
+          <h3>OpenAI compatible</h3>
+          <p>A drop-in stand-in for <code>POST /v1/chat/completions</code> and <code>GET /v1/models</code>.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🔶</span>
+          <h3>Anthropic compatible</h3>
+          <p>Two paths: <code>POST /v1/messages</code> and <code>POST /anthropic/v1/messages</code>.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🌊</span>
+          <h3>SSE streaming</h3>
+          <p>Token by token, with formatting, indentation, and spaces kept intact.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🔄</span>
+          <h3>Account pooling</h3>
+          <p>Round-robin load balancing with automatic cooldown when one account fails.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🍪</span>
+          <h3>Cookie auto-refresh</h3>
+          <p>A background task checks and renews session cookies on a schedule.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🗝️</span>
+          <h3>API keys &amp; audit</h3>
+          <p>Create and revoke <code>sk-omni-...</code> keys with a full audit trail.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section class="section alt" id="arsitektur">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Architecture</p>
+        <h2>How the traffic flows</h2>
+        <p class="section-sub">Clients keep the format they already know. OmniBridge does the translating.</p>
+      </div>
+
+      <div class="arch">
+        <div class="arch-col arch-clients">
+          <p class="arch-label">Clients</p>
+          <div class="arch-node">
+            <strong>OpenAI SDK</strong>
+            <span>/v1/chat/completions</span>
+          </div>
+          <div class="arch-node">
+            <strong>Anthropic SDK</strong>
+            <span>/anthropic/v1/messages</span>
+          </div>
+          <div class="arch-node">
+            <strong>Dashboard</strong>
+            <span>/admin</span>
+          </div>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">→</div>
+
+        <div class="arch-core">
+          <p class="arch-label">FastAPI app</p>
+          <div class="arch-node strong">
+            <strong>Router &amp; auth</strong>
+            <span>API key Bearer + admin session</span>
+          </div>
+          <div class="arch-grid">
+            <div class="arch-node">
+              <strong>Gemini engine</strong>
+              <span>TLS fingerprint · cookie auth · stream</span>
+            </div>
+            <div class="arch-node">
+              <strong>Account pool</strong>
+              <span>round-robin · cooldown · failover</span>
+            </div>
+            <div class="arch-node">
+              <strong>Provider registry</strong>
+              <span>Gemini · DeepSeek · ChatGPT</span>
+            </div>
+            <div class="arch-node">
+              <strong>Cookie refresh</strong>
+              <span>scheduled background task</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">→</div>
+
+        <div class="arch-col">
+          <p class="arch-label">Storage</p>
+          <div class="arch-node">
+            <strong>SQLite (aiosqlite)</strong>
+            <span>accounts · API keys · metrics</span>
+          </div>
+          <div class="arch-node">
+            <strong>config.yaml + .env</strong>
+            <span>one source of configuration</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GET STARTED -->
+  <section class="section" id="mulai">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Get started</p>
+        <h2>Run it on your machine</h2>
+        <p class="section-sub">You need Python 3.11+ or Docker. No paid account needed.</p>
+      </div>
+
+      <div class="tabs" data-tabs>
+        <div class="tab-list" role="tablist" aria-label="Ways to run it">
+          <button class="tab is-active" role="tab" aria-selected="true" data-tab="local">Local (Python)</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="compose">Docker Compose</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="docker">Single Docker</button>
+        </div>
+
+        <div class="tab-panel is-active" data-panel="local" role="tabpanel">
+          <div class="code">
+            <div class="code-head">
+              <span class="code-title">bash</span>
+              <button class="copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>git clone https://github.com/lautaeferdinandus831021-lgtm/Free-Gemini-pro-API
+cd Free-Gemini-pro-API
+
+pip install -r requirements.txt
+
+cp .env.example .env
+<span class="c"># set ADMIN_PASSWORD and ADMIN_SECRET_KEY in .env</span>
+
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload</code></pre>
+          </div>
+          <p class="note">Open <code>http://localhost:8000/admin</code>, sign in with <code class="chip-plain">admin</code> <span class="slash">/</span> <code>changeme</code>, then add your Gemini account.</p>
+        </div>
+
+        <div class="tab-panel" data-panel="compose" role="tabpanel">
+          <div class="code">
+            <div class="code-head">
+              <span class="code-title">bash</span>
+              <button class="copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>cp .env.example .env
+<span class="c"># fill in ADMIN_PASSWORD and ADMIN_SECRET_KEY</span>
+
+docker compose up -d
+
+docker compose logs -f</code></pre>
+          </div>
+          <p class="note">Data lives in the <code>./data</code> volume, so accounts and API keys survive a container rebuild.</p>
+        </div>
+
+        <div class="tab-panel" data-panel="docker" role="tabpanel">
+          <div class="code">
+            <div class="code-head">
+              <span class="code-title">bash</span>
+              <button class="copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>docker build -t omnibridge .
+
+docker run -d -p 8000:8000 \
+  -e ADMIN_PASSWORD=mysecretpassword \
+  -e ADMIN_SECRET_KEY=$(openssl rand -hex 32) \
+  -v $(pwd)/data:/app/data \
+  omnibridge</code></pre>
+          </div>
+          <p class="note">Change <code>mysecretpassword</code> before you expose the server to the internet.</p>
+        </div>
+      </div>
+
+      <div class="steps">
+        <article class="step">
+          <span class="step-num">1</span>
+          <h3>Get the Gemini cookie</h3>
+          <p>Sign in at <code>gemini.google.com</code>, open DevTools (F12) → Application → Cookies → <code>gemini.google.com</code>.</p>
+        </article>
+        <article class="step">
+          <span class="step-num">2</span>
+          <h3>Save two values</h3>
+          <p>Copy the values of <code>__Secure-1PSID</code> and <code>__Secure-1PSIDTS</code>.</p>
+        </article>
+        <article class="step">
+          <span class="step-num">3</span>
+          <h3>Add the account</h3>
+          <p>Open the <strong>Accounts</strong> tab, paste both values, then test the connection.</p>
+        </article>
+        <article class="step">
+          <span class="step-num">4</span>
+          <h3>Create an API key</h3>
+          <p>In the <strong>API Keys</strong> tab, create an <code>sk-omni-...</code> key and use it in your client.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- API -->
+  <section class="section alt" id="api">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">API reference</p>
+        <h2>Available endpoints</h2>
+        <p class="section-sub">Every endpoint needs the header <code>Authorization: Bearer sk-omni-...</code>.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Method</th><th>Path</th><th>Format</th><th>Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="badge get">GET</span></td><td><code>/v1/models</code></td><td>OpenAI</td><td>List models from the enabled providers</td></tr>
+            <tr><td><span class="badge post">POST</span></td><td><code>/v1/chat/completions</code></td><td>OpenAI</td><td>Chat, including SSE streaming</td></tr>
+            <tr><td><span class="badge post">POST</span></td><td><code>/v1/messages</code></td><td>Anthropic</td><td>Messages in the Anthropic format</td></tr>
+            <tr><td><span class="badge post">POST</span></td><td><code>/anthropic/v1/messages</code></td><td>Anthropic</td><td>Alternative Anthropic path</td></tr>
+            <tr><td><span class="badge get">GET</span></td><td><code>/admin</code></td><td>Web UI</td><td>Dashboard, accounts, keys, playground</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tabs" data-tabs>
+        <div class="tab-list" role="tablist" aria-label="Code examples">
+          <button class="tab is-active" role="tab" aria-selected="true" data-tab="curl">cURL</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="py">Python (OpenAI SDK)</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+        </div>
+
+        <div class="tab-panel is-active" data-panel="curl" role="tabpanel">
+          <div class="code">
+            <div class="code-head">
+              <span class="code-title">bash</span>
+              <button class="copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>curl http://localhost:8000/v1/chat/completions \
+  -H "Authorization: Bearer sk-omni-xxxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gemini-3.6-flash",
+    "messages": [{"role": "user", "content": "Hello!"}],
+    "stream": false
+  }'</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="py" role="tabpanel">
+          <div class="code">
+            <div class="code-head">
+              <span class="code-title">python</span>
+              <button class="copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://localhost:8000/v1",
+    api_key="sk-omni-xxxx",
+)
+
+stream = client.chat.completions.create(
+    model="gemini-3.6-flash",
+    messages=[{"role": "user", "content": "Hello!"}],
+    stream=True,
+)
+
+for chunk in stream:
+    delta = chunk.choices[0].delta
+    if delta.content:
+        print(delta.content, end="")</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="js" role="tabpanel">
+          <div class="code">
+            <div class="code-head">
+              <span class="code-title">javascript</span>
+              <button class="copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code>import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "http://localhost:8000/v1",
+  apiKey: "sk-omni-xxxx",
+});
+
+const res = await client.chat.completions.create({
+  model: "gemini-3.6-flash",
+  messages: [{ role: "user", content: "Hello!" }],
+});
+
+console.log(res.choices[0].message.content);</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="sub-head">Gemini model IDs it accepts</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Model ID</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>gemini-3.6-flash</code></td><td>Fast all-rounder — the recommended default</td></tr>
+            <tr><td><code>gemini-3.1-pro</code></td><td>Deeper reasoning, math, and code</td></tr>
+            <tr><td><code>gemini-pro-extended</code></td><td>Extended thinking / deep reasoning</td></tr>
+            <tr><td><code>gemini-3.5-flash-lite</code></td><td>Lowest latency</td></tr>
+            <tr><td><code>gemini-3-pro</code></td><td>Gemini 3 Pro</td></tr>
+            <tr><td><code>gemini-3-flash</code></td><td>Gemini 3 Flash</td></tr>
+            <tr><td><code>gemini-2.5-pro</code></td><td>Gemini 2.5 Pro</td></tr>
+            <tr><td><code>gemini-2.5-flash</code></td><td>Gemini 2.5 Flash</td></tr>
+            <tr><td><code>gemini-1.5-pro</code></td><td>Gemini 1.5 Pro</td></tr>
+            <tr><td><code>gemini-1.5-flash</code></td><td>Gemini 1.5 Flash</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="section" id="dashboard">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Dashboard</p>
+        <h2>The admin panel, seven tabs</h2>
+        <p class="section-sub">Glassmorphic dark theme, also available in Persian.</p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card card-row"><span class="ico">📊</span><div><h3>Dashboard</h3><p>Request volume chart, success rate, latency, and provider health.</p></div></article>
+        <article class="card card-row"><span class="ico">👥</span><div><h3>Accounts</h3><p>Add, edit, and delete Gemini accounts, and test each connection.</p></div></article>
+        <article class="card card-row"><span class="ico">🍪</span><div><h3>Cookie Guide</h3><p>A step-by-step cookie guide with screenshots.</p></div></article>
+        <article class="card card-row"><span class="ico">🗝️</span><div><h3>API Keys</h3><p>Create new <code>sk-omni-...</code> keys and revoke the old ones.</p></div></article>
+        <article class="card card-row"><span class="ico">🔌</span><div><h3>Integration</h3><p>Copy-ready config for Cursor IDE, NextChat, and Python scripts.</p></div></article>
+        <article class="card card-row"><span class="ico">🎮</span><div><h3>Playground</h3><p>A live streaming chat to try any model directly.</p></div></article>
+        <article class="card card-row"><span class="ico">🚢</span><div><h3>Deploy Guide</h3><p>Hosting steps for Render, Hugging Face, and a VPS.</p></div></article>
+        <article class="card card-row"><span class="ico">🧪</span><div><h3>Tests</h3><p>Run <code>python -m pytest tests/ -v</code> to check routes, engines, and tool calling.</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEPLOY -->
+  <section class="section alt" id="deploy">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Deploy</p>
+        <h2>Pick a host</h2>
+        <p class="section-sub">Every option uses the same Dockerfile.</p>
+      </div>
+
+      <div class="grid grid-4">
+        <article class="card">
+          <span class="ico">🟣</span>
+          <h3>Render</h3>
+          <p>The <code>render.yaml</code> blueprint is ready. Fork the repo, connect it, set two variables, done.</p>
+          <p class="tag">Recommended · free</p>
+        </article>
+        <article class="card">
+          <span class="ico">🖥️</span>
+          <h3>VPS</h3>
+          <p>Clone the repo, fill in <code>.env</code>, then run <code>docker compose up -d --build</code>.</p>
+          <p class="tag">Full control</p>
+        </article>
+        <article class="card">
+          <span class="ico">🤗</span>
+          <h3>Hugging Face Spaces</h3>
+          <p>Pick the Docker SDK, change the port to <code>7860</code>, and set secrets for the password and session key.</p>
+          <p class="tag">Quick demo</p>
+        </article>
+        <article class="card">
+          <span class="ico">🐋</span>
+          <h3>Local Docker</h3>
+          <p>One container, one <code>./data</code> volume, one <code>docker run</code> command.</p>
+          <p class="tag">Shortest path</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECURITY -->
+  <section class="section" id="keamanan">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Security &amp; configuration</p>
+        <h2>Before you go public</h2>
+        <p class="section-sub">The default values are for local development only.</p>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <ul class="check">
+            <li>Change <code>ADMIN_PASSWORD</code> and <code>ADMIN_SECRET_KEY</code> before any public deploy.</li>
+            <li>Never commit the <code>.env</code> file. It is already listed in <code>.gitignore</code>.</li>
+            <li>Run behind a reverse proxy (nginx or Caddy) with TLS.</li>
+            <li>The <code>sk-test</code> key is for local use only — revoke it in production.</li>
+            <li>Rotate the Gemini cookies from the admin panel now and then.</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>ADMIN_USERNAME</code></td><td><code>admin</code></td><td>Dashboard user name</td></tr>
+              <tr><td><code>ADMIN_PASSWORD</code></td><td><code>changeme</code></td><td>Dashboard password</td></tr>
+              <tr><td><code>ADMIN_SECRET_KEY</code></td><td><code>supersecretkey</code></td><td>Session signing key</td></tr>
+              <tr><td><code>GEMINI_ENABLED</code></td><td><code>true</code></td><td>Turn the Gemini provider on</td></tr>
+              <tr><td><code>DATABASE_PATH</code></td><td><code>./data/omnibridge.db</code></td><td>SQLite database location</td></tr>
+              <tr><td><code>PORT</code></td><td><code>8000</code></td><td>Server port</td></tr>
+              <tr><td><code>LOG_LEVEL</code></td><td><code>info</code></td><td>Log detail</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section alt" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">FAQ</p>
+        <h2>Common questions</h2>
+      </div>
+
+      <div class="faq-grid">
+        <details class="faq">
+          <summary>Is it really free?</summary>
+          <p>The code is free under the MIT license. Your only cost is the server you run it on. OmniBridge itself sells no API subscription.</p>
+        </details>
+        <details class="faq">
+          <summary>What happens to my chat data?</summary>
+          <p>Every request goes through your own server and is stored in your local SQLite file. Nothing is forwarded to a third party except the AI provider you talk to.</p>
+        </details>
+        <details class="faq">
+          <summary>Can I use it with Cursor or NextChat?</summary>
+          <p>Yes. The <strong>Integration</strong> tab has config you can paste: change the base URL to your server address and add the <code>sk-omni-...</code> key.</p>
+        </details>
+        <details class="faq">
+          <summary>Does streaming keep its formatting?</summary>
+          <p>Yes. The proxy sends SSE token by token and keeps spaces, indentation, and code formatting.</p>
+        </details>
+        <details class="faq">
+          <summary>What if one account hits its limit?</summary>
+          <p>The account pool cools that account down and moves the request to the next account automatically.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="wrap narrow center">
+      <h2>Ready to try it?</h2>
+      <p class="lead">Clone the repo, run one command, and your API is ready to use.</p>
+      <div class="hero-cta center">
+        <a class="btn btn-primary" href="https://github.com/lautaeferdinandus831021-lgtm/Free-Gemini-pro-API" target="_blank" rel="noopener">Open the repo on GitHub</a>
+        <a class="btn btn-ghost" href="#mulai">See the install steps</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">⚡</span>
+        <span class="brand-text">OmniBridge</span>
+      </a>
+      <p class="muted">Free Gemini Pro API · MIT license</p>
+    </div>
+    <p class="muted">Desktop mode · <a class="inline-link" href="../../en/">responsive version</a> · <a class="inline-link" href="../" hreflang="id" lang="id">Bahasa Indonesia</a> · <a class="inline-link" href="https://github.com/lautaeferdinandus831021-lgtm/Free-Gemini-pro-API" target="_blank" rel="noopener">GitHub</a></p>
+  </div>
+</footer>
+
+<div class="zoom" role="group" aria-label="Display size">
+  <button class="zoom-btn" type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
+  <button class="zoom-value" type="button" data-zoom="reset" aria-label="Reset to 100 percent" title="Reset to 100%">100%</button>
+  <button class="zoom-btn" type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+</div>
+
+<script src="../../assets/app.js"></script>
+</body>
+</html>

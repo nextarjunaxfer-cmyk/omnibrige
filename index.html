@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OmniBridge — Free Gemini Pro API (OpenAI & Anthropic Compatible)</title>
+<meta name="description" content="Proxy AI self-hosted: Gemini, DeepSeek, dan ChatGPT dalam satu endpoint yang kompatibel dengan OpenAI dan Anthropic. Gratis, open source, siap Docker." />
+<link rel="stylesheet" href="assets/styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+<a class="skip" href="#main">Lompat ke konten</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">⚡</span>
+      <span class="brand-text">OmniBridge</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
+      <a href="#fitur">Fitur</a>
+      <a href="#arsitektur">Arsitektur</a>
+      <a href="#mulai">Mulai</a>
+      <a href="#api">API</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#deploy">Deploy</a>
+      <a href="#keamanan">Keamanan</a>
+      <a class="nav-desktop" href="desktop/">Desktop</a>
+      <a class="nav-github" href="https://github.com/lautaeferdinandus831021-lgtm/Free-Gemini-pro-API" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="lang" href="en/" hreflang="en" aria-label="English version" title="English version">EN</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/lautaeferdinandus831021-lgtm/Free-Gemini-pro-API" target="_blank" rel="noopener">GitHub</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <p class="pill"><span class="dot"></span> Gratis · Open source · Lisensi MIT</p>
+      <h1>Satu API untuk <span class="grad">Gemini, DeepSeek, dan ChatGPT.</span></h1>
+      <p class="lead">
+        OmniBridge adalah proxy AI yang berjalan di server Anda sendiri. Ia menerjemahkan sesi web Gemini,
+        DeepSeek, dan ChatGPT menjadi endpoint standar OpenAI dan Anthropic. Ganti satu URL, kode Anda tetap jalan.
+      </p>
+
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#mulai">Mulai dalam 5 menit</a>
+        <a class="btn btn-ghost" href="#api">Lihat referensi API</a>
+      </div>
+
+      <div class="hero-code">
+        <div class="code" data-lang="bash">
+          <div class="code-head">
+            <span class="code-title">Terminal</span>
+            <button class="copy" type="button" data-copy>Salin</button>
+          </div>
+          <pre><code><span class="c"># jalankan dengan Docker</span>
+docker compose up -d
+
+<span class="c"># lalu buka dashboard</span>
+open http://localhost:8000/admin</code></pre>
+        </div>
+      </div>
+
+      <dl class="stats">
+        <div><dt>59</dt><dd>tes otomatis lulus</dd></div>
+        <div><dt>3</dt><dd>provider dalam satu API</dd></div>
+        <div><dt>2</dt><dd>format: OpenAI &amp; Anthropic</dd></div>
+        <div><dt>100%</dt><dd>self-hosted, data di tangan Anda</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- FITUR -->
+  <section class="section" id="fitur">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Fitur</p>
+        <h2>Yang Anda dapat</h2>
+        <p class="section-sub">Semua fitur utama repo, dirangkum dalam satu halaman.</p>
+      </div>
+
+      <div class="grid grid-3">
+        <article class="card">
+          <span class="ico">🌐</span>
+          <h3>Multi-provider</h3>
+          <p>Satu server untuk Google Gemini, DeepSeek V3 &amp; R1, dan sesi web ChatGPT.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🧩</span>
+          <h3>Ekstensi Chrome</h3>
+          <p>Ekstensi auto-sync merotasi cookie Gemini dan ChatGPT tanpa langkah manual.</p>
+        </article>
+        <article class="card">
+          <span class="ico">👑</span>
+          <h3>Gemini 4 Argon &amp; Hydrogen</h3>
+          <p>Dukungan model eksperimental dan orkestrasi leader–worker dua tingkat.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🛠️</span>
+          <h3>Tool calling</h3>
+          <p>Parsing bracket yang kuat dan injeksi JSON Schema penuh untuk percakapan multi-turn.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🧠</span>
+          <h3>Solver PoW DeepSeek</h3>
+          <p>Solver Keccak-f[1600] 23 putaran murni Python untuk menangani <code>DeepSeekHashV1</code>.</p>
+        </article>
+        <article class="card">
+          <span class="ico">💡</span>
+          <h3>Stream penalaran</h3>
+          <p>Token <code>reasoning_content</code> dikirim real-time untuk DeepSeek-R1 dan Gemini Extended.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🤝</span>
+          <h3>Kompatibel OpenAI</h3>
+          <p>Pengganti langsung untuk <code>POST /v1/chat/completions</code> dan <code>GET /v1/models</code>.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🔶</span>
+          <h3>Kompatibel Anthropic</h3>
+          <p>Dua jalur: <code>POST /v1/messages</code> dan <code>POST /anthropic/v1/messages</code>.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🌊</span>
+          <h3>Streaming SSE</h3>
+          <p>Token demi token, format, indentasi, dan spasi tetap utuh.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🔄</span>
+          <h3>Account pooling</h3>
+          <p>Load balancing round-robin dengan cooldown otomatis saat satu akun gagal.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🍪</span>
+          <h3>Cookie auto-refresh</h3>
+          <p>Tugas latar memeriksa dan memperbarui cookie sesi secara berkala.</p>
+        </article>
+        <article class="card">
+          <span class="ico">🗝️</span>
+          <h3>API key &amp; audit</h3>
+          <p>Buat dan cabut kunci <code>sk-omni-...</code> dengan jejak audit penuh.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARSITEKTUR -->
+  <section class="section alt" id="arsitektur">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Arsitektur</p>
+        <h2>Bagaimana alirannya</h2>
+        <p class="section-sub">Klien memakai format yang sudah dikenal. OmniBridge yang menerjemahkan.</p>
+      </div>
+
+      <div class="arch">
+        <div class="arch-col arch-clients">
+          <p class="arch-label">Klien</p>
+          <div class="arch-node">
+            <strong>OpenAI SDK</strong>
+            <span>/v1/chat/completions</span>
+          </div>
+          <div class="arch-node">
+            <strong>Anthropic SDK</strong>
+            <span>/anthropic/v1/messages</span>
+          </div>
+          <div class="arch-node">
+            <strong>Dashboard</strong>
+            <span>/admin</span>
+          </div>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">→</div>
+
+        <div class="arch-core">
+          <p class="arch-label">FastAPI App</p>
+          <div class="arch-node strong">
+            <strong>Router &amp; Auth</strong>
+            <span>API key Bearer + sesi admin</span>
+          </div>
+          <div class="arch-grid">
+            <div class="arch-node">
+              <strong>Gemini Engine</strong>
+              <span>TLS fingerprint · cookie auth · stream</span>
+            </div>
+            <div class="arch-node">
+              <strong>Account Pool</strong>
+              <span>round-robin · cooldown · failover</span>
+            </div>
+            <div class="arch-node">
+              <strong>Provider Registry</strong>
+              <span>Gemini · DeepSeek · ChatGPT</span>
+            </div>
+            <div class="arch-node">
+              <strong>Cookie Refresh</strong>
+              <span>tugas latar terjadwal</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">→</div>
+
+        <div class="arch-col">
+          <p class="arch-label">Penyimpanan</p>
+          <div class="arch-node">
+            <strong>SQLite (aiosqlite)</strong>
+            <span>akun · kunci API · metrik</span>
+          </div>
+          <div class="arch-node">
+            <strong>config.yaml + .env</strong>
+            <span>satu sumber konfigurasi</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MULAI -->
+  <section class="section" id="mulai">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Mulai</p>
+        <h2>Jalankan di mesin Anda</h2>
+        <p class="section-sub">Butuh Python 3.11+ atau Docker. Tidak perlu akun berbayar.</p>
+      </div>
+
+      <div class="tabs" data-tabs>
+        <div class="tab-list" role="tablist" aria-label="Cara menjalankan">
+          <button class="tab is-active" role="tab" aria-selected="true" data-tab="local">Lokal (Python)</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="compose">Docker Compose</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="docker">Docker tunggal</button>
+        </div>
+
+        <div class="tab-panel is-active" data-panel="local" role="tabpanel">
+          <div class="code">
+            <div class="code-head">
+              <span class="code-title">bash</span>
+              <button class="copy" type="button" data-copy>Salin</button>
+            </div>
+            <pre><code>git clone https://github.com/lautaeferdinandus831021-lgtm/Free-Gemini-pro-API
+cd Free-Gemini-pro-API
+
+pip install -r requirements.txt
+
+cp .env.example .env
+<span class="c"># ubah ADMIN_PASSWORD dan ADMIN_SECRET_KEY di .env</span>
+
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload</code></pre>
+          </div>
+          <p class="note">Buka <code>http://localhost:8000/admin</code>, masuk dengan <code class="chip-plain">admin</code> <span class="slash">/</span> <code>changeme</code>, lalu tambahkan akun Gemini Anda.</p>
+        </div>
+
+        <div class="tab-panel" data-panel="compose" role="tabpanel">
+          <div class="code">
+            <div class="code-head">
+              <span class="code-title">bash</span>
+              <button class="copy" type="button" data-copy>Salin</button>
+            </div>
+            <pre><code>cp .env.example .env
+<span class="c"># isi ADMIN_PASSWORD dan ADMIN_SECRET_KEY</span>
+
+docker compose up -d
+
+docker compose logs -f</code></pre>
+          </div>
+          <p class="note">Data disimpan di volume <code>./data</code>, jadi akun dan kunci API tetap ada setelah container dibuat ulang.</p>
+        </div>
+
+        <div class="tab-panel" data-panel="docker" role="tabpanel">
+          <div class="code">
+            <div class="code-head">
+              <span class="code-title">bash</span>
+              <button class="copy" type="button" data-copy>Salin</button>
+            </div>
+            <pre><code>docker build -t omnibridge .
+
+docker run -d -p 8000:8000 \
+  -e ADMIN_PASSWORD=mysecretpassword \
+  -e ADMIN_SECRET_KEY=$(openssl rand -hex 32) \
+  -v $(pwd)/data:/app/data \
+  omnibridge</code></pre>
+          </div>
+          <p class="note">Ganti <code>mysecretpassword</code> sebelum server dibuka ke internet.</p>
+        </div>
+      </div>
+
+      <div class="steps">
+        <article class="step">
+          <span class="step-num">1</span>
+          <h3>Ambil cookie Gemini</h3>
+          <p>Masuk ke <code>gemini.google.com</code>, buka DevTools (F12) → Application → Cookies → <code>gemini.google.com</code>.</p>
+        </article>
+        <article class="step">
+          <span class="step-num">2</span>
+          <h3>Simpan dua nilai</h3>
+          <p>Salin nilai <code>__Secure-1PSID</code> dan <code>__Secure-1PSIDTS</code>.</p>
+        </article>
+        <article class="step">
+          <span class="step-num">3</span>
+          <h3>Tambah akun di dashboard</h3>
+          <p>Buka tab <strong>Accounts</strong>, tempel kedua nilai, lalu uji koneksi.</p>
+        </article>
+        <article class="step">
+          <span class="step-num">4</span>
+          <h3>Buat API key</h3>
+          <p>Di tab <strong>API Keys</strong>, buat kunci <code>sk-omni-...</code> dan pakai di klien Anda.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- API -->
+  <section class="section alt" id="api">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Referensi API</p>
+        <h2>Endpoint yang tersedia</h2>
+        <p class="section-sub">Semua endpoint butuh header <code>Authorization: Bearer sk-omni-...</code>.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table-api">
+          <thead>
+            <tr><th>Metode</th><th>Path</th><th>Format</th><th>Kegunaan</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="badge get">GET</span></td><td><code>/v1/models</code></td><td>OpenAI</td><td>Daftar model dari provider yang aktif</td></tr>
+            <tr><td><span class="badge post">POST</span></td><td><code>/v1/chat/completions</code></td><td>OpenAI</td><td>Chat, termasuk streaming SSE</td></tr>
+            <tr><td><span class="badge post">POST</span></td><td><code>/v1/messages</code></td><td>Anthropic</td><td>Pesan format Anthropic</td></tr>
+            <tr><td><span class="badge post">POST</span></td><td><code>/anthropic/v1/messages</code></td><td>Anthropic</td><td>Jalur alternatif Anthropic</td></tr>
+            <tr><td><span class="badge get">GET</span></td><td><code>/admin</code></td><td>Web UI</td><td>Dashboard, akun, kunci, playground</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tabs" data-tabs>
+        <div class="tab-list" role="tablist" aria-label="Contoh kode">
+          <button class="tab is-active" role="tab" aria-selected="true" data-tab="curl">cURL</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="py">Python (OpenAI SDK)</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+        </div>
+
+        <div class="tab-panel is-active" data-panel="curl" role="tabpanel">
+          <div class="code">
+            <div class="code-head">
+              <span class="code-title">bash</span>
+              <button class="copy" type="button" data-copy>Salin</button>
+            </div>
+            <pre><code>curl http://localhost:8000/v1/chat/completions \
+  -H "Authorization: Bearer sk-omni-xxxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gemini-3.6-flash",
+    "messages": [{"role": "user", "content": "Halo!"}],
+    "stream": false
+  }'</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="py" role="tabpanel">
+          <div class="code">
+            <div class="code-head">
+              <span class="code-title">python</span>
+              <button class="copy" type="button" data-copy>Salin</button>
+            </div>
+            <pre><code>from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://localhost:8000/v1",
+    api_key="sk-omni-xxxx",
+)
+
+stream = client.chat.completions.create(
+    model="gemini-3.6-flash",
+    messages=[{"role": "user", "content": "Halo!"}],
+    stream=True,
+)
+
+for chunk in stream:
+    delta = chunk.choices[0].delta
+    if delta.content:
+        print(delta.content, end="")</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="js" role="tabpanel">
+          <div class="code">
+            <div class="code-head">
+              <span class="code-title">javascript</span>
+              <button class="copy" type="button" data-copy>Salin</button>
+            </div>
+            <pre><code>import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "http://localhost:8000/v1",
+  apiKey: "sk-omni-xxxx",
+});
+
+const res = await client.chat.completions.create({
+  model: "gemini-3.6-flash",
+  messages: [{ role: "user", content: "Halo!" }],
+});
+
+console.log(res.choices[0].message.content);</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="sub-head">Model Gemini yang dikenali</h3>
+      <div class="table-wrap">
+        <table class="table-models">
+          <thead>
+            <tr><th>Model ID</th><th>Keterangan</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>gemini-3.6-flash</code></td><td>Cepat dan serba bisa — default yang disarankan</td></tr>
+            <tr><td><code>gemini-3.1-pro</code></td><td>Penalaran lanjut, matematika, dan kode</td></tr>
+            <tr><td><code>gemini-pro-extended</code></td><td>Berpikir panjang / penalaran mendalam</td></tr>
+            <tr><td><code>gemini-3.5-flash-lite</code></td><td>Latensi paling rendah</td></tr>
+            <tr><td><code>gemini-3-pro</code></td><td>Gemini 3 Pro</td></tr>
+            <tr><td><code>gemini-3-flash</code></td><td>Gemini 3 Flash</td></tr>
+            <tr><td><code>gemini-2.5-pro</code></td><td>Gemini 2.5 Pro</td></tr>
+            <tr><td><code>gemini-2.5-flash</code></td><td>Gemini 2.5 Flash</td></tr>
+            <tr><td><code>gemini-1.5-pro</code></td><td>Gemini 1.5 Pro</td></tr>
+            <tr><td><code>gemini-1.5-flash</code></td><td>Gemini 1.5 Flash</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="section" id="dashboard">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Dashboard</p>
+        <h2>Panel admin, tujuh tab</h2>
+        <p class="section-sub">Tema gelap glassmorphic, tersedia juga dalam bahasa Persia.</p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card card-row"><span class="ico">📊</span><div><h3>Dashboard</h3><p>Grafik volume permintaan, tingkat sukses, latensi, dan status provider.</p></div></article>
+        <article class="card card-row"><span class="ico">👥</span><div><h3>Accounts</h3><p>Tambah, ubah, hapus akun Gemini dan uji koneksinya.</p></div></article>
+        <article class="card card-row"><span class="ico">🍪</span><div><h3>Cookie Guide</h3><p>Panduan mengambil cookie langkah demi langkah dengan gambar.</p></div></article>
+        <article class="card card-row"><span class="ico">🗝️</span><div><h3>API Keys</h3><p>Buat kunci <code>sk-omni-...</code> baru dan cabut yang lama.</p></div></article>
+        <article class="card card-row"><span class="ico">🔌</span><div><h3>Integration</h3><p>Konfigurasi siap tempel untuk Cursor IDE, NextChat, dan skrip Python.</p></div></article>
+        <article class="card card-row"><span class="ico">🎮</span><div><h3>Playground</h3><p>Chat streaming langsung untuk menguji model mana pun.</p></div></article>
+        <article class="card card-row"><span class="ico">🚢</span><div><h3>Deploy Guide</h3><p>Panduan hosting untuk Render, Hugging Face, dan VPS.</p></div></article>
+        <article class="card card-row"><span class="ico">🧪</span><div><h3>Tests</h3><p>Jalankan <code>python -m pytest tests/ -v</code> untuk memeriksa rute, engine, dan tool calling.</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEPLOY -->
+  <section class="section alt" id="deploy">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Deploy</p>
+        <h2>Pilih tempat hosting</h2>
+        <p class="section-sub">Semua opsi memakai Dockerfile yang sama.</p>
+      </div>
+
+      <div class="grid grid-4">
+        <article class="card">
+          <span class="ico">🟣</span>
+          <h3>Render</h3>
+          <p>Blueprint <code>render.yaml</code> sudah ada. Fork repo, hubungkan, set dua variabel, selesai.</p>
+          <p class="tag">Disarankan · gratis</p>
+        </article>
+        <article class="card">
+          <span class="ico">🖥️</span>
+          <h3>VPS</h3>
+          <p>Clone repo, isi <code>.env</code>, lalu <code>docker compose up -d --build</code>.</p>
+          <p class="tag">Kontrol penuh</p>
+        </article>
+        <article class="card">
+          <span class="ico">🤗</span>
+          <h3>Hugging Face Spaces</h3>
+          <p>Pilih SDK Docker, ubah port ke <code>7860</code>, set secret untuk kata sandi dan kunci sesi.</p>
+          <p class="tag">Demo cepat</p>
+        </article>
+        <article class="card">
+          <span class="ico">🐋</span>
+          <h3>Docker lokal</h3>
+          <p>Satu container, satu volume <code>./data</code>, satu perintah <code>docker run</code>.</p>
+          <p class="tag">Paling ringkas</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEAMANAN -->
+  <section class="section" id="keamanan">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Keamanan &amp; konfigurasi</p>
+        <h2>Sebelum dibuka ke publik</h2>
+        <p class="section-sub">Nilai default hanya untuk pengembangan lokal.</p>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <ul class="check">
+            <li>Ganti <code>ADMIN_PASSWORD</code> dan <code>ADMIN_SECRET_KEY</code> sebelum deploy publik.</li>
+            <li>Jangan pernah commit berkas <code>.env</code>. Berkas ini sudah masuk <code>.gitignore</code>.</li>
+            <li>Jalankan di belakang reverse proxy (nginx atau Caddy) dengan TLS.</li>
+            <li>Kunci <code>sk-test</code> hanya untuk lokal — cabut di produksi.</li>
+            <li>Rotasi cookie Gemini secara berkala lewat panel admin.</li>
+          </ul>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table-env">
+            <thead><tr><th>Variabel</th><th>Default</th><th>Arti</th></tr></thead>
+            <tbody>
+              <tr><td><code>ADMIN_USERNAME</code></td><td><code>admin</code></td><td>Nama pengguna dashboard</td></tr>
+              <tr><td><code>ADMIN_PASSWORD</code></td><td><code>changeme</code></td><td>Kata sandi dashboard</td></tr>
+              <tr><td><code>ADMIN_SECRET_KEY</code></td><td><code>supersecretkey</code></td><td>Kunci tanda tangan sesi</td></tr>
+              <tr><td><code>GEMINI_ENABLED</code></td><td><code>true</code></td><td>Aktifkan provider Gemini</td></tr>
+              <tr><td><code>DATABASE_PATH</code></td><td><code>./data/omnibridge.db</code></td><td>Lokasi basis data SQLite</td></tr>
+              <tr><td><code>PORT</code></td><td><code>8000</code></td><td>Port server</td></tr>
+              <tr><td><code>LOG_LEVEL</code></td><td><code>info</code></td><td>Detail log</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section alt" id="faq">
+    <div class="wrap narrow">
+      <div class="section-head">
+        <p class="kicker">FAQ</p>
+        <h2>Pertanyaan yang sering muncul</h2>
+      </div>
+
+      <details class="faq">
+        <summary>Apakah ini benar-benar gratis?</summary>
+        <p>Kodenya gratis dengan lisensi MIT. Biaya yang muncul hanya biaya server tempat Anda menjalankannya. Tidak ada langganan API dari pihak OmniBridge.</p>
+      </details>
+      <details class="faq">
+        <summary>Apa yang terjadi pada data chat saya?</summary>
+        <p>Semua permintaan lewat server Anda sendiri dan disimpan di SQLite lokal. Tidak ada penerusan ke layanan pihak ketiga selain provider AI tujuan.</p>
+      </details>
+      <details class="faq">
+        <summary>Bisakah saya pakai Cursor atau NextChat?</summary>
+        <p>Bisa. Di tab <strong>Integration</strong> ada konfigurasi siap tempel: cukup ganti base URL ke alamat server Anda dan isi kunci <code>sk-omni-...</code>.</p>
+      </details>
+      <details class="faq">
+        <summary>Apakah streaming tetap rapi?</summary>
+        <p>Ya. Proxy mengirim SSE token demi token dan mempertahankan spasi, indentasi, serta format kode.</p>
+      </details>
+      <details class="faq">
+        <summary>Bagaimana kalau satu akun kena limit?</summary>
+        <p>Account pool memberi cooldown pada akun itu lalu memindahkan permintaan ke akun berikutnya secara otomatis.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="wrap narrow center">
+      <h2>Siap mencoba?</h2>
+      <p class="lead">Clone repo, jalankan satu perintah, dan API Anda siap dipakai.</p>
+      <div class="hero-cta center">
+        <a class="btn btn-primary" href="https://github.com/lautaeferdinandus831021-lgtm/Free-Gemini-pro-API" target="_blank" rel="noopener">Buka repo di GitHub</a>
+        <a class="btn btn-ghost" href="#mulai">Lihat langkah instalasi</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⚡</span>
+      <span class="brand-text">OmniBridge</span>
+    </div>
+    <p>Free Gemini Pro API · Proyek open source dengan lisensi MIT.</p>
+    <p class="muted">Halaman ini adalah versi situs dari README repo. Selalu cek repo untuk versi terbaru.</p>
+    <p class="muted"><a class="inline-link" href="desktop/">Lihat versi desktop (tata letak tetap)</a></p>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+/* Mode DESKTOP — tata letak tetap untuk layar lebar.
+   Berkas ini dimuat setelah styles.css, jadi aturannya menimpa
+   aturan responsif tanpa menghapus berkas itu. */
+
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{min-width:1240px}
+
+.wrap{max-width:1240px;padding:0 30px}
+
+/* Navigasi: semua tautan tampil, tombol menu disembunyikan */
+.nav-inner{height:74px;gap:26px}
+.nav-links{display:flex !important;position:static;flex-direction:row;background:none;border:0;padding:0;margin-left:auto;gap:2px}
+.nav-links a{font-size:.92rem;padding:9px 13px}
+.nav-desktop{display:block !important}
+.menu-btn{display:none !important}
+
+/* Hero dua kolom */
+.hero{padding:84px 0 92px}
+.desktop-hero{display:grid;grid-template-columns:1.02fr .98fr;gap:60px;align-items:center;text-align:left}
+.desktop-hero h1{font-size:3.35rem;max-width:16ch}
+.section-head{max-width:760px}
+.desktop-hero .lead{max-width:56ch;margin:0 0 1em}
+.desktop-hero .hero-cta{justify-content:flex-start;margin:26px 0 0}
+.desktop-hero .pill{margin-bottom:22px}
+.desktop-hero .hero-code{margin:0;max-width:none}
+.desktop-hero .stats{margin:38px 0 0;max-width:none;grid-template-columns:repeat(4,1fr) !important;gap:12px}
+.desktop-hero .stats div{padding:14px 12px}
+
+/* Kolom tetap untuk semua kisi */
+.grid-2{grid-template-columns:repeat(2,1fr) !important}
+.grid-3{grid-template-columns:repeat(3,1fr) !important}
+.grid-4{grid-template-columns:repeat(4,1fr) !important}
+.steps{grid-template-columns:repeat(4,1fr) !important;margin-top:44px}
+
+/* Diagram arsitektur satu baris */
+.arch{grid-template-columns:1fr auto 1.55fr auto 1fr !important;gap:18px}
+.arch-arrow{display:block !important}
+.arch-grid{grid-template-columns:1fr 1fr !important}
+
+.two-col{grid-template-columns:1fr 1.15fr !important;gap:36px}
+
+/* Tombol tidak melebar penuh */
+.btn{width:auto !important}
+.hero-cta .btn{flex:0 0 auto}
+
+/* Tabel muat penuh, tanpa geser samping.
+   Aturan ini juga membatalkan tampilan tabel-kartu dari styles.css,
+   karena halaman desktop memakai lebar tetap. */
+.table-wrap{overflow-x:visible}
+.table-wrap table, table{display:table;min-width:0}
+.table-wrap thead{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal}
+.table-wrap tbody{display:table-row-group}
+.table-wrap tr{display:table-row;background:none;border:0;border-radius:0;padding:0}
+.table-wrap td{display:table-cell;border-bottom:1px solid var(--line);padding:12px 16px;color:var(--muted);font-size:.9rem}
+.table-wrap td::before{content:none !important}
+.table-wrap tr:hover{background:rgba(255,255,255,.02)}
+.nav-github{display:none !important}
+
+/* FAQ dua kolom */
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;align-items:start}
+.faq{margin-bottom:0}
+
+/* Footer satu baris */
+.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:nowrap}
+.footer-inner p{margin:0}
+.footer-brand{display:flex;align-items:center;gap:22px}
+
+/* Pengalih ukuran tampilan (zoom) — menempel di sudut kanan bawah,
+   jadi selalu terjangkau walau halaman lebih lebar dari jendela. */
+.zoom{
+  position:fixed;right:22px;bottom:22px;z-index:60;
+  display:inline-flex;align-items:center;gap:1px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(10,10,20,.92);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-radius:12px;padding:3px;
+  box-shadow:0 14px 36px -16px rgba(0,0,0,.95);
+}
+.zoom-btn{
+  width:26px;height:26px;display:grid;place-items:center;
+  background:none;border:0;border-radius:6px;cursor:pointer;
+  color:var(--muted);font-size:1rem;line-height:1;font-family:var(--font);
+  transition:color .15s,background .15s;
+}
+.zoom-btn:hover:not(:disabled){color:var(--text);background:rgba(255,255,255,.08)}
+.zoom-btn:disabled{opacity:.3;cursor:default}
+.zoom-value{
+  min-width:46px;height:26px;background:none;border:0;border-radius:6px;cursor:pointer;
+  color:var(--muted);font-size:.74rem;font-weight:600;
+  font-family:var(--font);font-variant-numeric:tabular-nums;
+  transition:color .15s,background .15s;
+}
+.zoom-value:hover{color:var(--text);background:rgba(255,255,255,.08)}
+
+/* Garis miring pemisah dua kode di halaman desktop */
+.slash{padding:0 .16em;color:var(--muted)}
+
+/* Pengalih bahasa */
+.lang-group{display:inline-flex;align-items:center;gap:4px}
+.lang.is-active{
+  background:rgba(129,140,248,.2);border-color:rgba(129,140,248,.55);
+  color:#e0e7ff;cursor:default;
+}
+
+/* Catatan mode */
+.mode-note{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 12px;border-radius:999px;
+  border:1px solid rgba(34,211,238,.32);background:rgba(34,211,238,.1);
+  color:#a5f3fc;font-size:.76rem;font-weight:600;letter-spacing:.02em;
+  margin-bottom:18px;
+}
