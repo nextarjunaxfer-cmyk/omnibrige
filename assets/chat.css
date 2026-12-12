@@ -93,3 +93,134 @@
   .msg-actions{margin-left:0;width:100%}
   .composer-actions{margin-left:0;width:100%;justify-content:flex-end}
 }
+
+/* Bilah atas panel: model dan pengaturan */
+.chat-bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 14px;border-bottom:1px solid var(--line);
+  background:rgba(8,8,16,.55);
+}
+.chat-bar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.chat-model{
+  font-size:.74rem;font-weight:700;letter-spacing:.02em;
+  border:1px solid rgba(129,140,248,.4);border-radius:999px;
+  padding:3px 10px;background:rgba(99,102,241,.14);color:#c7d2fe;
+}
+.chat-ep{
+  font-size:.74rem;color:var(--muted);
+  max-width:min(100%,340px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.chat-bar-right{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+
+/* Titik status: abu-abu = belum diatur, hijau = siap */
+.chat-note .dot.ok{background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.16)}
+
+/* Panel pengaturan */
+.agent-settings{
+  border-bottom:1px solid var(--line);
+  background:rgba(15,16,30,.92);
+  padding:14px 16px;
+}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:.76rem;color:var(--muted)}
+.field > span{font-weight:600;letter-spacing:.02em}
+.field small{font-size:.72rem;color:var(--muted)}
+.field input,.field textarea{
+  width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  color:var(--text);font-family:inherit;font-size:.86rem;line-height:1.5;padding:7px 10px;
+}
+.field textarea{resize:vertical;min-height:62px}
+.field input:focus,.field textarea:focus{
+  outline:none;border-color:rgba(160,140,255,.6);box-shadow:0 0 0 3px rgba(129,140,248,.16);
+}
+.check-line{display:flex;align-items:flex-start;gap:8px;margin-top:12px;font-size:.8rem;color:var(--text)}
+.check-line input{margin-top:2px;accent-color:#818cf8}
+.settings-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.settings-actions .btn[disabled]{opacity:.45;cursor:not-allowed}
+.settings-status{font-size:.76rem;color:var(--muted)}
+.settings-status.is-ok{color:#6ee7b7}
+.settings-status.is-err{color:#fca5a5}
+
+/* Langkah alat di dalam pesan */
+.msg-steps{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.msg-steps:empty{display:none}
+.step-chip{
+  display:grid;grid-template-columns:auto 1fr;gap:4px 8px;
+  border:1px dashed rgba(129,140,248,.44);border-radius:9px;
+  padding:7px 9px;background:rgba(99,102,241,.08);
+  font-size:.76rem;
+}
+.step-chip.is-error{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.08)}
+.step-name{font-weight:700;color:#c7d2fe;white-space:nowrap}
+.step-chip.is-error .step-name{color:#fca5a5}
+.step-arg{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.72rem;color:var(--muted);overflow-wrap:anywhere;
+  background:none;border:0;padding:0;
+}
+.step-out{grid-column:1 / -1;color:var(--text);overflow-wrap:anywhere;white-space:pre-wrap}
+
+/* Penalaran model */
+.msg-reason{border-left:2px solid rgba(129,140,248,.35);padding-left:8px;margin-bottom:8px}
+.msg-reason summary{cursor:pointer;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.msg-reason-body{font-size:.82rem;color:var(--muted);white-space:pre-wrap;margin-top:6px;max-height:200px;overflow:auto}
+
+/* Markdown sederhana */
+.msg-body code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.86em;background:rgba(255,255,255,.08);border-radius:5px;padding:1px 5px;
+}
+.msg-body .md-pre{
+  margin:8px 0 0;padding:10px 12px;overflow:auto;
+  background:rgba(4,4,10,.7);border:1px solid var(--line);border-radius:9px;
+}
+.msg-body .md-pre code{background:none;padding:0;font-size:.82rem;line-height:1.55;white-space:pre}
+.msg-body a{color:#a5b4fc;text-decoration:underline;text-underline-offset:2px}
+.msg-body strong{color:#fff}
+.msg-body.is-streaming::after{
+  content:"";display:inline-block;width:7px;height:1em;margin-left:2px;
+  background:#a5b4fc;vertical-align:-2px;animation:blink 1s steps(2,start) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+
+.composer-hint{font-size:.72rem;color:var(--muted);margin:6px 0 0}
+
+@media (max-width:620px){
+  .field-grid{grid-template-columns:1fr}
+  .chat-ep{max-width:100%}
+  .chat-bar-right{margin-left:0;width:100%;justify-content:flex-end}
+}
+
+/* Sakelar alat di dekat kotak tulis */
+.tool-toggle{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.75rem;font-weight:600;color:var(--muted);
+  border:1px solid var(--line);background:var(--panel);
+  padding:3px 9px 3px 7px;border-radius:999px;cursor:pointer;
+  user-select:none;
+}
+.tool-toggle:hover{background:var(--panel-2);color:var(--text)}
+.tool-toggle input{
+  appearance:none;width:26px;height:15px;border-radius:999px;
+  background:rgba(255,255,255,.16);position:relative;cursor:pointer;
+  transition:background .15s;margin:0;
+}
+.tool-toggle input::after{
+  content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;
+  border-radius:50%;background:#cbd5e1;transition:transform .15s,background .15s;
+}
+.tool-toggle input:checked{background:rgba(99,102,241,.75)}
+.tool-toggle input:checked::after{transform:translateX(11px);background:#fff}
+.tool-toggle input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* Pesan yang gagal: teks sebagian tetap ada, tombol Coba lagi */
+.msg.is-error{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.06)}
+.msg-error{
+  margin:8px 0 0;font-size:.78rem;line-height:1.5;color:#fca5a5;
+  overflow-wrap:anywhere;
+}
+.chip-btn.is-retry{
+  border-color:rgba(248,113,113,.55);color:#fecaca;
+  background:rgba(239,68,68,.14);
+}
+.chip-btn.is-retry:hover{background:rgba(239,68,68,.24);border-color:rgba(248,113,113,.8)}
