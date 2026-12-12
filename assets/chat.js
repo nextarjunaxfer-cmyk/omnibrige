@@ -98,6 +98,58 @@
     ? 'You are the OmniBridge agent, a careful assistant. Answer in the language the user writes in. Use the tools when they help: calculate for arithmetic, current_time for dates, fetch_url to read a page. Do not invent tool results. Keep answers short and clear, and use fenced code blocks for code.'
     : 'Anda adalah agen OmniBridge, asisten yang teliti. Jawab dalam bahasa yang dipakai pengguna. Pakai alat bila membantu: calculate untuk hitungan, current_time untuk tanggal, fetch_url untuk membaca halaman. Jangan mengarang hasil alat. Jawab singkat dan jelas, dan pakai blok kode berpagar untuk kode.';
 
+  /* ---------- Agent skill ---------- */
+  const AGENT_META = window.AGENT_SKILLS || {};
+  const AGENT_STORE = 'omnibridge-active-agent-v1';
+  const agentLang = isEN ? 'en' : 'id';
+  const agentKeys = Object.keys(AGENT_META);
+
+  const readAgent = () => {
+    let fromUrl = '';
+    try { fromUrl = new URLSearchParams(location.search).get('agent') || ''; } catch { /* URL aneh */ }
+    if (fromUrl && AGENT_META[fromUrl]) return fromUrl;
+    try {
+      const saved = localStorage.getItem(AGENT_STORE);
+      if (saved && AGENT_META[saved]) return saved;
+    } catch { /* mode privat */ }
+    return agentKeys[0] || '';
+  };
+  let activeAgent = readAgent();
+
+  const agentEntry = (key) => AGENT_META[key || activeAgent] || null;
+  const agentLabel = (key) => {
+    const a = agentEntry(key);
+    return a ? (a.name[agentLang] || a.name.id) : '';
+  };
+  const agentRoleText = (key) => {
+    const a = agentEntry(key);
+    return a ? (a.role[agentLang] || a.role.id) : '';
+  };
+  const agentSkillText = (key) => {
+    const a = agentEntry(key);
+    return a ? (a.skill[agentLang] || a.skill.id) : null;
+  };
+
+  const agentSystemPrompt = () => {
+    const s = agentSkillText();
+    if (!s) return DEFAULT_SYSTEM;
+    const steps = s.steps
+      .map((step, i) => (i + 1) + '. ' + step.replace(/<[^>]+>/g, ''))
+      .join('\n');
+    if (isEN) {
+      return 'You are ' + agentLabel() + ' (' + agentRoleText() + '), one agent in the OmniBridge Cybersecurity Command Center.\n'
+        + 'Your skill: ' + s.name + '. ' + s.summary + '\n'
+        + 'Work steps:\n' + steps + '\n'
+        + 'Rules: help only with testing on systems the user is authorized to test. Never invent tool results or response codes. '
+        + 'Say clearly when a step needs a real tool or permission you do not have. Answer in the language the user writes in. Keep answers short and clear.';
+    }
+    return 'Anda adalah ' + agentLabel() + ' (' + agentRoleText() + '), satu agen di Cybersecurity Command Center OmniBridge.\n'
+      + 'Skill Anda: ' + s.name + '. ' + s.summary + '\n'
+      + 'Langkah kerja:\n' + steps + '\n'
+      + 'Aturan: bantu hanya untuk pengujian pada sistem yang pengguna punya izin. Jangan mengarang hasil alat atau response code. '
+      + 'Sebutkan dengan jelas bila satu langkah butuh alat atau izin yang tidak tersedia. Jawab dalam bahasa yang dipakai pengguna. Jawab singkat dan jelas.';
+  };
+
   const TOOLS = [
     {
       type: 'function',
@@ -155,6 +207,8 @@
   const cfgSystem = document.getElementById('cfgSystem');
   const cfgTools = document.getElementById('cfgTools');
   const quickTools = document.getElementById('quickTools');
+  const agentSelect = document.getElementById('agentSelect');
+  const agentLabelEl = document.getElementById('agentLabel');
   const modelList = document.getElementById('modelList');
   const settingsStatus = document.getElementById('settingsStatus');
   const connDot = document.getElementById('connDot');
@@ -797,8 +851,9 @@
   };
 
   const apiMessages = () => {
-    const sys = cfg.system || DEFAULT_SYSTEM;
-    return [{ role: 'system', content: sys }].concat(
+    const base = agentSystemPrompt();
+    const extra = cfg.system ? (isEN ? '\n\nExtra instruction from the user:\n' : '\n\nTambahan dari pengguna:\n') + cfg.system : '';
+    return [{ role: 'system', content: base + extra }].concat(
       history.map((m) => ({ role: m.role, content: m.content })),
     );
   };
@@ -1137,6 +1192,35 @@
     copyText(input.value, composerCopy);
   });
 
+  /* ---------- Pilih agen ---------- */
+  const paintAgent = () => {
+    if (agentSelect) {
+      agentSelect.innerHTML = '';
+      agentKeys.forEach((key) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = agentLabel(key);
+        if (key === activeAgent) opt.selected = true;
+        agentSelect.appendChild(opt);
+      });
+      agentSelect.value = activeAgent;
+    }
+    if (agentLabelEl) {
+      const s = agentSkillText();
+      agentLabelEl.textContent = agentLabel() + (s ? ' · ' + s.name : '');
+      agentLabelEl.title = s ? s.summary : '';
+    }
+  };
+
+  if (agentSelect) agentSelect.addEventListener('change', () => {
+    if (busy) { agentSelect.value = activeAgent; return; }
+    activeAgent = agentSelect.value;
+    try { localStorage.setItem(AGENT_STORE, activeAgent); } catch { /* mode privat */ }
+    paintAgent();
+    const s = agentSkillText();
+    if (s) setStatus((isEN ? 'Active agent: ' : 'Agen aktif: ') + agentLabel() + ' — ' + s.name + '. ' + s.summary);
+  });
+
   /* ---------- Awal ---------- */
   try {
     const saved = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
@@ -1149,6 +1233,7 @@
   } catch { /* mode privat */ }
 
   paintConn();
+  paintAgent();
   paintBudget();
   if (quickTools) quickTools.checked = cfg.tools !== false;
   replay();

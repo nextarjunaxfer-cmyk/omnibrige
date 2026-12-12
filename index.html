@@ -3673,6 +3673,7 @@ bash scripts/install.sh --all --burp-mcp</code></pre>
 </div> <!-- end main-content -->
 </div> <!-- end app-container -->
 
+<script src="assets/agents.js"></script>
 <script>
 // ============================================================
 // AGENTIC AI CHAT - Interactive JavaScript
@@ -3683,6 +3684,7 @@ const AGENTS = {
     recon: {
         name: 'Recon Lead Agent',
         role: 'Lead Reconnaissance',
+        skill: AGENT_SKILLS.recon.skill.id,
         avatar: 'R',
         color: 'linear-gradient(135deg, #00d4aa, #3b82f6)',
         textColor: '#060a12',
@@ -3693,6 +3695,7 @@ const AGENTS = {
 • Attack surface discovery<br><br>
 Gunakan <code>/recon &lt;target&gt;</code> untuk memulai reconnaissance lengkap, atau tanyakan apa saja tentang recon tools.`,
         commands: {
+            '/skill': 'Menampilkan custom skill agent ini beserta langkah kerjanya.',
             '/recon': 'Memulai reconnaissance lengkap pada target...',
             '/scan': 'Mengirim ke Scanner Agent untuk port scanning...',
             '/hunt': 'Mengirim ke Exploit Hunter untuk vulnerability hunting...'
@@ -3701,6 +3704,7 @@ Gunakan <code>/recon &lt;target&gt;</code> untuk memulai reconnaissance lengkap,
     scanner: {
         name: 'Scanner Agent',
         role: 'Network Scanner',
+        skill: AGENT_SKILLS.scanner.skill.id,
         avatar: 'S',
         color: 'linear-gradient(135deg, #3b82f6, #a78bfa)',
         textColor: '#fff',
@@ -3711,6 +3715,7 @@ Gunakan <code>/recon &lt;target&gt;</code> untuk memulai reconnaissance lengkap,
 • SSL/TLS configuration audit<br><br>
 Gunakan <code>/scan &lt;target&gt;</code> untuk memulai scanning, atau <code>/compare</code> untuk analisis respons.`,
         commands: {
+            '/skill': 'Menampilkan custom skill agent ini beserta langkah kerjanya.',
             '/scan': 'Memulai port scanning dan service detection...',
             '/compare': 'Membandingkan respons untuk deteksi anomali...'
         }
@@ -3718,6 +3723,7 @@ Gunakan <code>/scan &lt;target&gt;</code> untuk memulai scanning, atau <code>/co
     hunter: {
         name: 'Exploit Hunter Agent',
         role: 'Vuln Hunter',
+        skill: AGENT_SKILLS.hunter.skill.id,
         avatar: 'H',
         color: 'linear-gradient(135deg, #f59e0b, #ef4444)',
         textColor: '#fff',
@@ -3729,6 +3735,7 @@ Gunakan <code>/scan &lt;target&gt;</code> untuk memulai scanning, atau <code>/co
 • Payload retrieval dari PayloadsAllTheThings<br><br>
 Gunakan <code>/hunt &lt;target&gt;</code> untuk memulai bug hunting.`,
         commands: {
+            '/skill': 'Menampilkan custom skill agent ini beserta langkah kerjanya.',
             '/hunt': 'Memulai bug hunting pada target...',
             '/payload': 'Mengambil payload dari koleksi...',
             '/burp-scan': 'Menjalankan active scan melalui Burp MCP...'
@@ -3737,6 +3744,7 @@ Gunakan <code>/hunt &lt;target&gt;</code> untuk memulai bug hunting.`,
     validator: {
         name: 'Validation Agent',
         role: 'Validator',
+        skill: AGENT_SKILLS.validator.skill.id,
         avatar: 'V',
         color: 'linear-gradient(135deg, #a78bfa, #f472b6)',
         textColor: '#fff',
@@ -3747,6 +3755,7 @@ Gunakan <code>/hunt &lt;target&gt;</code> untuk memulai bug hunting.`,
 • 6-phase security audit orchestration<br><br>
 Gunakan <code>/validate &lt;finding-id&gt;</code> untuk memvalidasi temuan, atau <code>/audit</code> untuk audit lengkap.`,
         commands: {
+            '/skill': 'Menampilkan custom skill agent ini beserta langkah kerjanya.',
             '/validate': 'Memvalidasi temuan dengan adversarial check...',
             '/audit': 'Menjalankan 6-phase security audit...'
         }
@@ -3754,6 +3763,7 @@ Gunakan <code>/validate &lt;finding-id&gt;</code> untuk memvalidasi temuan, atau
     writer: {
         name: 'Report Writer Agent',
         role: 'Report Lead',
+        skill: AGENT_SKILLS.writer.skill.id,
         avatar: 'W',
         color: 'linear-gradient(135deg, #3b82f6, #00d4aa)',
         textColor: '#060a12',
@@ -3764,6 +3774,7 @@ Gunakan <code>/validate &lt;finding-id&gt;</code> untuk memvalidasi temuan, atau
 • Evidence hygiene dan PII redaction<br><br>
 Gunakan <code>/report</code> untuk generate laporan, atau <code>/cvss</code> untuk menghitung skor.`,
         commands: {
+            '/skill': 'Menampilkan custom skill agent ini beserta langkah kerjanya.',
             '/report': 'Menghasilkan laporan bug bounty...',
             '/cvss': 'Menghitung skor CVSS 3.1/4.0...'
         }
@@ -3771,6 +3782,7 @@ Gunakan <code>/report</code> untuk generate laporan, atau <code>/cvss</code> unt
     mapper: {
         name: 'Framework Mapper Agent',
         role: 'Framework Mapper',
+        skill: AGENT_SKILLS.mapper.skill.id,
         avatar: 'M',
         color: 'linear-gradient(135deg, #f472b6, #f59e0b)',
         textColor: '#060a12',
@@ -3783,6 +3795,7 @@ Gunakan <code>/report</code> untuk generate laporan, atau <code>/cvss</code> unt
 • MITRE ATLAS 2026.07 (101 teknik)<br><br>
 Gunakan <code>/map-framework &lt;finding&gt;</code> untuk memetakan temuan.`,
         commands: {
+            '/skill': 'Menampilkan custom skill agent ini beserta langkah kerjanya.',
             '/map-framework': 'Memetakan temuan ke framework MITRE/NIST...'
         }
     }
@@ -3808,7 +3821,7 @@ function showSection(sectionId, navEl) {
 
     // Close sidebar on mobile
     if (window.innerWidth <= 768) {
-        document.getElementById('sidebar').classList.add('collapsed');
+        document.getElementById('sidebar').classList.remove('open');
     }
 
     // Scroll to top
@@ -3816,7 +3829,12 @@ function showSection(sectionId, navEl) {
 }
 
 function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('collapsed');
+    const sidebar = document.getElementById('sidebar');
+    if (window.innerWidth <= 768) {
+        sidebar.classList.toggle('open');
+    } else {
+        sidebar.classList.toggle('collapsed');
+    }
 }
 
 // ============================================================
@@ -3842,10 +3860,14 @@ function switchAgentChat(agentKey) {
 
     // Update header
     document.getElementById('chatAgentName').textContent = agent.name;
-    document.getElementById('chatAgentRole').textContent = `${agent.role} — ${getAgentTools(agentKey)}`;
+    document.getElementById('chatAgentRole').textContent = `${agent.role} — Skill: ${agent.skill.name} — ${getAgentTools(agentKey)}`;
     document.getElementById('chatAvatar').style.background = agent.color;
     document.getElementById('chatAvatar').style.color = agent.textColor;
     document.getElementById('chatAvatar').textContent = agent.avatar;
+
+    // Link chat nyata mengikuti agent aktif
+    const realChat = document.getElementById('realChatLink');
+    if (realChat) realChat.href = '/chat/?agent=' + encodeURIComponent(agentKey);
 
     // Update sidebar selection
     document.querySelectorAll('.agent-item').forEach(item => item.classList.remove('active'));
@@ -3854,7 +3876,7 @@ function switchAgentChat(agentKey) {
     // Clear and show welcome
     const messagesContainer = document.getElementById('chatMessages');
     messagesContainer.innerHTML = `
-        <div class="message-system">&#128640; ${agent.name} is online and ready.</div>
+        <div class="message-system">&#128640; ${agent.name} is online · custom skill: ${agent.skill.name}</div>
         <div class="message agent">
             <div class="message-avatar" style="background:${agent.color};color:${agent.textColor};">${agent.avatar}</div>
             <div class="message-content">
@@ -3863,12 +3885,24 @@ function switchAgentChat(agentKey) {
                     <span class="message-time">${getCurrentTime()}</span>
                 </div>
                 ${agent.welcome}
+                ${renderSkillCard(agent)}
             </div>
         </div>
     `;
 
     // Scroll to bottom
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function renderSkillCard(agent) {
+    return `<div style="margin-top:14px;padding:12px 14px;border-left:3px solid var(--accent);background:rgba(0,212,170,0.06);border-radius:6px;">
+        <div style="font-weight:600;color:var(--accent);margin-bottom:4px;">&#9889; ${agent.skill.name}</div>
+        <div style="font-size:13px;color:var(--ink-dim);margin-bottom:8px;">${agent.skill.summary}</div>
+        <ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.65;">
+            ${agent.skill.steps.map(step => `<li>${step}</li>`).join('')}
+        </ol>
+        <div style="margin-top:8px;font-size:12px;color:var(--ink-dim);">Ketik <code>/skill</code> untuk membuka skill ini lagi. Gunakan hanya pada sistem yang Anda punya izin untuk menguji.</div>
+    </div>`;
 }
 
 function getAgentTools(key) {
@@ -3899,7 +3933,7 @@ function exportChat() {
 
 function showAgentInfo() {
     const agent = AGENTS[currentAgent];
-    showToast(`${agent.name}: ${agent.role}`, 'info');
+    showToast(`${agent.name}: ${agent.skill.name}`, 'info');
 }
 
 // ============================================================
@@ -4070,6 +4104,14 @@ function removeTyping(id) {
 function generateAgentResponse(message, agentKey) {
     const agent = AGENTS[agentKey];
     const cmd = message.split(' ')[0];
+
+    if (cmd === '/skill') {
+        return `<strong>${agent.skill.name}</strong><br><br>
+        ${agent.skill.summary}<br><br>
+        <strong>Langkah kerja:</strong><br>
+        ${agent.skill.steps.map((step, i) => `${i + 1}. ${step}`).join('<br>')}<br><br>
+        Skill ini dipakai oleh ${agent.name} pada setiap tugas.`;
+    }
 
     // Check if it's a known command
     if (agent.commands[cmd]) {
@@ -4283,7 +4325,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 500);
 });
 </script>
-<a href="/chat/" style="position:fixed;bottom:16px;right:16px;z-index:9999;padding:10px 14px;border-radius:8px;background:#00d4aa;color:#060a12;font-family:Inter,sans-serif;font-weight:600;font-size:13px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.4);">Real AI chat →</a>
+<a id="realChatLink" href="/chat/?agent=recon" style="position:fixed;bottom:16px;right:16px;z-index:9999;padding:10px 14px;border-radius:8px;background:#00d4aa;color:#060a12;font-family:Inter,sans-serif;font-weight:600;font-size:13px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.4);">Real AI chat →</a>
 
 </body>
 </html>

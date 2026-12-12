@@ -49,6 +49,8 @@
     <section class="chat-panel" aria-label="OmniBridge AI agent">
       <div class="chat-bar">
         <div class="chat-bar-left">
+          <select id="agentSelect" class="chip-btn" aria-label="Active agent" title="Active agent"></select>
+          <span class="chat-ep" id="agentLabel">Recon Lead Agent</span>
           <span class="chat-model" id="modelLabel">gemini-3.6-flash</span>
           <span class="chat-ep" id="endpointLabel">http://localhost:8000/v1</span>
         </div>
@@ -169,6 +171,7 @@
 </footer>
 
 <script src="../../assets/app.js"></script>
+<script src="../../assets/agents.js"></script>
 <script src="../../assets/chat.js"></script>
 </body>
 </html>
