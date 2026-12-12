@@ -541,6 +541,19 @@
   /* ---------- API ---------- */
   const joinUrl = (base, path) => String(base || '').replace(/\/+$/, '') + path;
 
+  // A JSON error from the proxy (for example the 503 "not configured" reply)
+  // carries a readable message. Show only that message. Any other failure keeps
+  // the HTTP status, so the cause stays visible.
+  const errorText = (status, detail) => {
+    let message = '';
+    try {
+      const data = JSON.parse(detail);
+      message = typeof data.error === 'string' ? data.error : (data.error && data.error.message) || data.message || '';
+    } catch { /* not JSON */ }
+    if (message) return String(message);
+    return 'HTTP ' + status + (detail ? ' — ' + detail.slice(0, 240) : '');
+  };
+
   const request = async (messages, signal) => {
     const useProxy = !cfg.baseUrl || !cfg.apiKey;
     const body = { model: cfg.model, stream: true, temperature: 0.7, agent: activeAgent || undefined, lang: isEN ? 'en' : 'id' };
@@ -585,7 +598,7 @@
     }
     if (!res.ok) {
       const detail = await res.text().catch(() => '');
-      const err = new Error('HTTP ' + res.status + (detail ? ' — ' + detail.slice(0, 240) : ''));
+      const err = new Error(errorText(res.status, detail));
       err.status = res.status;
       throw err;
     }
@@ -1111,7 +1124,7 @@
         where = isEN ? 'the site proxy' : 'proxy situs';
         res = await fetch(apiUrl('models'));
       }
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!res.ok) throw new Error(errorText(res.status, await res.text().catch(() => '')));
       const data = await res.json();
       const models = (data.data || data.models || []).map((m) => m.id || m.name).filter(Boolean);
       if (modelList) {
