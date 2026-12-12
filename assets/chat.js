@@ -36,7 +36,8 @@
         welcome: 'The agent talks to the NVIDIA server. Open Settings to check the server URL and key, then ask anything.',
         ready: 'Ready',
         errAuth: 'The server rejected the API key (401/403).',
-        errCors: 'The browser could not reach the server. Check the URL, and allow CORS on the server.',
+        errCors: 'The browser could not reach that server. Browsers cannot call most API servers directly. Leave the API key empty to use the site proxy.',
+        proxyFallback: 'The browser could not call that server directly. The request went through the site proxy instead.',
         errGeneric: 'Request failed: ',
         noTools: 'This model does not accept tools. The agent continues without them.',
         stepLimit: 'Step limit reached. The agent stopped to avoid a loop.',
@@ -66,7 +67,8 @@
         welcome: 'Agen ini bicara ke server NVIDIA. Buka Pengaturan untuk memeriksa alamat server dan kunci, lalu tanya apa saja.',
         ready: 'Siap',
         errAuth: 'Server menolak API key (401/403).',
-        errCors: 'Peramban tidak bisa menghubungi server. Periksa alamatnya, dan izinkan CORS di server.',
+        errCors: 'Peramban tidak bisa menghubungi server itu. Peramban tidak bisa memanggil sebagian besar server API langsung. Kosongkan kunci API untuk memakai proxy situs.',
+        proxyFallback: 'Peramban tidak bisa memanggil server itu langsung. Permintaan lewat proxy situs.',
         errGeneric: 'Permintaan gagal: ',
         noTools: 'Model ini tidak menerima alat. Agen lanjut tanpa alat.',
         stepLimit: 'Batas langkah tercapai. Agen berhenti agar tidak berputar.',
@@ -554,20 +556,31 @@
       body.messages = [{ role: 'system', content: sys }].concat(messages);
     }
 
-    const send = async (payload) => {
-      const url = useProxy ? apiUrl('chat') : joinUrl(cfg.baseUrl, '/chat/completions');
-      const headers = useProxy
+    const send = async (payload, proxyMode) => {
+      const url = proxyMode ? apiUrl('chat') : joinUrl(cfg.baseUrl, '/chat/completions');
+      const headers = proxyMode
         ? { 'Content-Type': 'application/json' }
         : { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiKey };
       return fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal });
     };
 
+    // Browsers block most API servers (no CORS headers). Fall back to the site
+    // proxy, which holds the key on the server. The Worker drops our system message.
+    let viaProxy = useProxy;
+    let res;
+    try {
+      res = await send(body, viaProxy);
+    } catch (err) {
+      if (viaProxy || !(err instanceof TypeError)) throw err;
+      viaProxy = true;
+      setStatus(L.proxyFallback);
+      res = await send(body, viaProxy);
+    }
 
-    let res = await send(body);
     if (!res.ok && useTools && (res.status === 400 || res.status === 422)) {
       const detail = await res.text();
       delete body.tools;
-      res = await send(body);
+      res = await send(body, viaProxy);
       if (res.ok) noteNoTools(detail);
     }
     if (!res.ok) {
@@ -1082,13 +1095,22 @@
     const useProxy = !baseUrl || !apiKey;
     const btn = document.getElementById('testBtn');
     // Say which server is tested: the NVIDIA server through the site proxy, or the URL in the field.
-    const where = useProxy ? (isEN ? 'the NVIDIA server' : 'server NVIDIA') : baseUrl;
+    let where = useProxy ? (isEN ? 'the NVIDIA server' : 'server NVIDIA') : baseUrl;
     btn.disabled = true;
     setSettingsStatus(L.testing(where));
     try {
-      const res = useProxy
-        ? await fetch(apiUrl('models'))
-        : await fetch(joinUrl(baseUrl, '/models'), { headers: { Authorization: 'Bearer ' + apiKey } });
+      let throughProxy = useProxy;
+      let res;
+      try {
+        res = throughProxy
+          ? await fetch(apiUrl('models'))
+          : await fetch(joinUrl(baseUrl, '/models'), { headers: { Authorization: 'Bearer ' + apiKey } });
+      } catch (err) {
+        if (throughProxy || !(err instanceof TypeError)) throw err;
+        throughProxy = true;
+        where = isEN ? 'the site proxy' : 'proxy situs';
+        res = await fetch(apiUrl('models'));
+      }
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       const models = (data.data || data.models || []).map((m) => m.id || m.name).filter(Boolean);
