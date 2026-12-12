@@ -1101,6 +1101,29 @@
     await startRequest(text);
   };
 
+  /* ---------- Daftar model ---------- */
+  const modelsOf = (data) => ((data && (data.data || data.models)) || []).map((m) => m.id || m.name).filter(Boolean);
+
+  const fillModelList = (models) => {
+    if (!modelList || !models.length) return;
+    modelList.innerHTML = '';
+    models.forEach((id) => {
+      const opt = document.createElement('option');
+      opt.value = id;
+      modelList.appendChild(opt);
+    });
+  };
+
+  // Fill the Model field from /api/models on load, so the list cannot go stale.
+  // Without a key the proxy answers 503 and the list stays empty; typing still works.
+  const loadModels = async () => {
+    try {
+      const res = await fetch(apiUrl('models'));
+      if (!res.ok) return;
+      fillModelList(modelsOf(await res.json()));
+    } catch { /* offline or blocked; the field still accepts typed text */ }
+  };
+
   /* ---------- Uji koneksi ---------- */
   const testConnection = async () => {
     const baseUrl = cfgBase.value.trim().replace(/\/+$/, '');
@@ -1126,15 +1149,8 @@
       }
       if (!res.ok) throw new Error(errorText(res.status, await res.text().catch(() => '')));
       const data = await res.json();
-      const models = (data.data || data.models || []).map((m) => m.id || m.name).filter(Boolean);
-      if (modelList) {
-        modelList.innerHTML = '';
-        models.forEach((id) => {
-          const opt = document.createElement('option');
-          opt.value = id;
-          modelList.appendChild(opt);
-        });
-      }
+      const models = modelsOf(data);
+      fillModelList(models);
       setSettingsStatus(L.testOk(models.length, where), 'ok');
       if (models.length && !cfgModel.value.trim()) cfgModel.value = models[0];
     } catch (err) {
@@ -1264,6 +1280,7 @@
 
   paintConn();
   paintBudget();
+  loadModels();
   if (quickTools) quickTools.checked = cfg.tools !== false;
   refreshDraft();
   settingsBtn.setAttribute('aria-expanded', String(!settings.hidden));
