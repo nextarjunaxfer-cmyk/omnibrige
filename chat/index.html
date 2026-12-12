@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Chat Agen — OmniBridge</title>
-<meta name="description" content="Tampilan chat agen OmniBridge: input dan output sampai 1 juta token, dengan tombol salin dan tempel di setiap pesan." />
+<title>Agen AI — OmniBridge</title>
+<meta name="description" content="Agen AI OmniBridge: chat streaming ke server Anda sendiri, dengan alat kalkulator, waktu, dan pembaca URL. Batas input dan output 1 juta token." />
 <link rel="stylesheet" href="../assets/styles.css" />
 <link rel="stylesheet" href="../assets/chat.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
@@ -24,7 +24,7 @@
       <a href="../index.html#api">API</a>
       <a href="../index.html#mulai">Mulai</a>
       <a class="nav-desktop" href="../desktop/">Desktop</a>
-      <a class="is-active" href="./" aria-current="page">Chat</a>
+      <a class="is-active" href="./" aria-current="page">Agen AI</a>
       <a class="nav-github" href="https://github.com/lautaeferdinandus831021-lgtm/Free-Gemini-pro-API" target="_blank" rel="noopener">GitHub</a>
     </nav>
 
@@ -41,12 +41,58 @@
 <main id="main" class="chat-main">
   <div class="wrap chat-wrap">
     <div class="chat-head">
-      <h1>Chat <span class="grad">agen</span></h1>
-      <p class="lead">Satu kotak untuk bertanya ke agen OmniBridge. Batas input dan output masing-masing 1.000.000 token.</p>
-      <p class="chat-note"><span class="dot" aria-hidden="true"></span> Pratinjau tampilan. Balasan masih contoh.</p>
+      <h1>Agen <span class="grad">AI</span></h1>
+      <p class="lead">Agen yang bicara ke server OmniBridge Anda. Ia bisa menghitung, membaca waktu, dan membuka URL. Batas input dan output masing-masing 1.000.000 token.</p>
+      <p class="chat-note"><span class="dot" id="connDot"></span> <span id="connText">Belum diatur</span></p>
     </div>
 
-    <section class="chat-panel" aria-label="Chat agen OmniBridge">
+    <section class="chat-panel" aria-label="Agen AI OmniBridge">
+      <div class="chat-bar">
+        <div class="chat-bar-left">
+          <span class="chat-model" id="modelLabel">gemini-3.6-flash</span>
+          <span class="chat-ep" id="endpointLabel">http://localhost:8000/v1</span>
+        </div>
+        <div class="chat-bar-right">
+          <button class="chip-btn" type="button" id="clearBtn" title="Mulai percakapan kosong">Chat baru</button>
+          <button class="chip-btn" type="button" id="settingsBtn" aria-expanded="false" aria-controls="settings">Pengaturan</button>
+        </div>
+      </div>
+
+      <form class="agent-settings" id="settings" hidden>
+        <div class="field-grid">
+          <label class="field">
+            <span>Alamat server (kompatibel OpenAI)</span>
+            <input id="cfgBase" type="url" inputmode="url" placeholder="http://localhost:8000/v1" spellcheck="false" autocomplete="off" required />
+          </label>
+          <label class="field">
+            <span>API key</span>
+            <input id="cfgKey" type="password" placeholder="sk-omni-..." spellcheck="false" autocomplete="off" />
+            <small>Hanya tersimpan selama tab ini terbuka. Isi lagi setelah halaman dimuat ulang.</small>
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input id="cfgModel" type="text" list="modelList" placeholder="gemini-3.6-flash" spellcheck="false" autocomplete="off" />
+            <datalist id="modelList"></datalist>
+          </label>
+          <label class="field">
+            <span>Prompt sistem (opsional)</span>
+            <textarea id="cfgSystem" rows="3" placeholder="Kosongkan untuk memakai prompt bawaan agen."></textarea>
+          </label>
+        </div>
+
+        <label class="check-line">
+          <input id="cfgTools" type="checkbox" checked />
+          <span>Izinkan agen memakai alat: kalkulator, waktu, dan pembaca URL.</span>
+        </label>
+
+        <div class="settings-actions">
+          <button class="btn btn-primary btn-sm" type="submit">Simpan</button>
+          <button class="chip-btn" type="button" id="testBtn">Uji koneksi</button>
+          <button class="chip-btn" type="button" id="closeSettings">Tutup</button>
+          <span class="settings-status" id="settingsStatus" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+
       <div class="chat-budget">
         <div class="budget" data-budget="in">
           <div class="budget-top">
@@ -74,15 +120,20 @@
         <textarea id="msg" name="msg" rows="3" placeholder="Tulis pesan… (Enter untuk kirim, Shift+Enter untuk baris baru)" autocomplete="off"></textarea>
 
         <div class="composer-bar">
+          <label class="tool-toggle" title="Matikan alat untuk melihat streaming asli. Nyalakan untuk jawaban dengan alat.">
+            <input type="checkbox" id="quickTools" checked />
+            <span>Alat</span>
+          </label>
           <span class="composer-meta" id="draftMeta">0 / 1.000.000 token</span>
           <div class="composer-actions">
             <button class="chip-btn" type="button" data-composer-paste>Tempel</button>
             <button class="chip-btn" type="button" data-composer-copy>Salin</button>
-            <button class="chip-btn" type="button" id="clearBtn">Bersihkan</button>
+            <button class="chip-btn" type="button" id="stopBtn" hidden>Hentikan</button>
             <button class="btn btn-primary btn-sm" type="submit" id="sendBtn" disabled>Kirim</button>
           </div>
         </div>
         <p class="chat-status" id="chatStatus" role="status" aria-live="polite"></p>
+        <p class="composer-hint">Kunci API hanya tersimpan selama tab ini terbuka. Riwayat chat tetap di peramban ini. Permintaan dikirim langsung ke server OmniBridge Anda.</p>
       </form>
     </section>
   </div>

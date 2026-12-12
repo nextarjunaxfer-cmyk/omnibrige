@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Agent Chat — OmniBridge</title>
-<meta name="description" content="OmniBridge agent chat view: up to 1 million input tokens and 1 million output tokens, with copy and paste on every message." />
+<title>AI Agent — OmniBridge</title>
+<meta name="description" content="OmniBridge AI agent: streaming chat to your own server, with calculator, time, and URL reader tools. 1 million input and output tokens." />
 <link rel="stylesheet" href="../../assets/styles.css" />
 <link rel="stylesheet" href="../../assets/chat.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
@@ -24,7 +24,7 @@
       <a href="../../en/index.html#api">API</a>
       <a href="../../en/index.html#mulai">Get started</a>
       <a class="nav-desktop" href="../../desktop/en/">Desktop</a>
-      <a class="is-active" href="./" aria-current="page">Chat</a>
+      <a class="is-active" href="./" aria-current="page">AI Agent</a>
       <a class="nav-github" href="https://github.com/lautaeferdinandus831021-lgtm/Free-Gemini-pro-API" target="_blank" rel="noopener">GitHub</a>
     </nav>
 
@@ -41,12 +41,58 @@
 <main id="main" class="chat-main">
   <div class="wrap chat-wrap">
     <div class="chat-head">
-      <h1>Agent <span class="grad">chat</span></h1>
-      <p class="lead">One box to ask the OmniBridge agent. The input limit and the output limit are 1,000,000 tokens each.</p>
-      <p class="chat-note"><span class="dot" aria-hidden="true"></span> Layout preview. Replies are samples.</p>
+      <h1>AI <span class="grad">agent</span></h1>
+      <p class="lead">An agent that talks to your OmniBridge server. It can calculate, read the time, and open URLs. The input limit and the output limit are 1,000,000 tokens each.</p>
+      <p class="chat-note"><span class="dot" id="connDot"></span> <span id="connText">Not set up yet</span></p>
     </div>
 
-    <section class="chat-panel" aria-label="OmniBridge agent chat">
+    <section class="chat-panel" aria-label="OmniBridge AI agent">
+      <div class="chat-bar">
+        <div class="chat-bar-left">
+          <span class="chat-model" id="modelLabel">gemini-3.6-flash</span>
+          <span class="chat-ep" id="endpointLabel">http://localhost:8000/v1</span>
+        </div>
+        <div class="chat-bar-right">
+          <button class="chip-btn" type="button" id="clearBtn" title="Start an empty conversation">New chat</button>
+          <button class="chip-btn" type="button" id="settingsBtn" aria-expanded="false" aria-controls="settings">Settings</button>
+        </div>
+      </div>
+
+      <form class="agent-settings" id="settings" hidden>
+        <div class="field-grid">
+          <label class="field">
+            <span>Server URL (OpenAI compatible)</span>
+            <input id="cfgBase" type="url" inputmode="url" placeholder="http://localhost:8000/v1" spellcheck="false" autocomplete="off" required />
+          </label>
+          <label class="field">
+            <span>API key</span>
+            <input id="cfgKey" type="password" placeholder="sk-omni-..." spellcheck="false" autocomplete="off" />
+            <small>Kept only while this tab is open. Enter it again after a page reload.</small>
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input id="cfgModel" type="text" list="modelList" placeholder="gemini-3.6-flash" spellcheck="false" autocomplete="off" />
+            <datalist id="modelList"></datalist>
+          </label>
+          <label class="field">
+            <span>System prompt (optional)</span>
+            <textarea id="cfgSystem" rows="3" placeholder="Leave empty to use the built-in agent prompt."></textarea>
+          </label>
+        </div>
+
+        <label class="check-line">
+          <input id="cfgTools" type="checkbox" checked />
+          <span>Let the agent use tools: calculator, time, and URL reader.</span>
+        </label>
+
+        <div class="settings-actions">
+          <button class="btn btn-primary btn-sm" type="submit">Save</button>
+          <button class="chip-btn" type="button" id="testBtn">Test connection</button>
+          <button class="chip-btn" type="button" id="closeSettings">Close</button>
+          <span class="settings-status" id="settingsStatus" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+
       <div class="chat-budget">
         <div class="budget" data-budget="in">
           <div class="budget-top">
@@ -74,15 +120,20 @@
         <textarea id="msg" name="msg" rows="3" placeholder="Type a message… (Enter to send, Shift+Enter for a new line)" autocomplete="off"></textarea>
 
         <div class="composer-bar">
+          <label class="tool-toggle" title="Turn tools off to see real streaming. Turn them on for replies with tools.">
+            <input type="checkbox" id="quickTools" checked />
+            <span>Tools</span>
+          </label>
           <span class="composer-meta" id="draftMeta">0 / 1,000,000 tokens</span>
           <div class="composer-actions">
             <button class="chip-btn" type="button" data-composer-paste>Paste</button>
             <button class="chip-btn" type="button" data-composer-copy>Copy</button>
-            <button class="chip-btn" type="button" id="clearBtn">Clear</button>
+            <button class="chip-btn" type="button" id="stopBtn" hidden>Stop</button>
             <button class="btn btn-primary btn-sm" type="submit" id="sendBtn" disabled>Send</button>
           </div>
         </div>
         <p class="chat-status" id="chatStatus" role="status" aria-live="polite"></p>
+        <p class="composer-hint">The API key is kept only while this tab is open. Chat history stays in this browser. Requests go straight to your OmniBridge server.</p>
       </form>
     </section>
   </div>
