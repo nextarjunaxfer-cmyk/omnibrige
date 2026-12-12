@@ -153,7 +153,7 @@
 
   const refreshDraft = () => {
     const used = est(input.value);
-    draftMeta.textContent = fmt(used) + ' ' + T.tokens + ' · ' + fmt(LIMIT) + ' ' + T.tokens;
+    draftMeta.textContent = fmt(used) + ' / ' + fmt(LIMIT) + ' ' + T.tokens;
     const over = used > LIMIT;
     draftMeta.classList.toggle('is-over', over);
     sendBtn.disabled = over || used === 0 || tokensOut >= LIMIT;
