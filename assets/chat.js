@@ -4,6 +4,15 @@
 
   const isEN = (document.documentElement.lang || 'id').toLowerCase().startsWith('en');
 
+  // Work from the script location, so the site also runs under a subpath
+  // such as /omnibrige/. chat/ and chat/en/ both resolve to <site>/assets/.
+  const scriptSrc = (document.currentScript && document.currentScript.src) || '';
+  const assetsBase = scriptSrc ? new URL('.', scriptSrc) : new URL('assets/', document.baseURI);
+  const agentsUrl = new URL('agents.json', assetsBase).toString();
+  const apiUrl = (path) => new URL('../api/' + path, assetsBase).toString();
+  // NVIDIA server: the OpenAI-compatible base the chat expects by default.
+  const NVIDIA_BASE = 'https://integrate.api.nvidia.com/v1';
+
   const L = isEN
     ? {
         copy: 'Copy', paste: 'Paste', copied: 'Copied', copyFailed: 'Copy failed',
@@ -14,30 +23,26 @@
         input: 'Input', output: 'Output', estimated: 'estimate',
         estTitle: 'Estimate from the text length (4 characters per token).',
         realTitle: 'Numbers from the server.',
-        needSetup: 'Set the server URL and an API key first.',
-        saved: 'Settings saved.', testing: 'Testing the connection…',
-        testOk: (n) => 'Connected. ' + n + ' models are available.',
-        testFail: (m) => 'Connection failed: ' + m,
+        saved: 'Settings saved.', testing: (w) => 'Testing the connection to ' + w + '…',
+        testOk: (n, w) => 'Connected to ' + w + '. ' + n + ' models are available.',
+        testFail: (m, w) => 'Connection to ' + w + ' failed: ' + m,
         stopped: 'Stopped.', newChat: 'New chat', thinking: 'Reasoning',
         tool: 'Tool', running: 'Running…', step: 'Step',
-        models: 'Models', model: 'Model', base: 'Server URL (OpenAI compatible)',
-        key: 'API key', keyHint: 'Kept only while this tab is open. Enter it again after a page reload.',
-        system: 'System prompt (optional)', toolsLabel: 'Let the agent use tools (calculator, time, fetch URL)',
-        save: 'Save', test: 'Test connection', close: 'Close', settings: 'Settings',
         toolsOn: 'Tools on. The server may hold the stream until the answer is complete.',
         toolsOff: 'Tools off. The answer streams directly.',
         retry: 'Retry',
         failed: 'This reply failed.',
         keyNeeded: 'The API key is not kept after a page reload. Open Settings and enter it again to continue.',
-        welcome: 'The agent talks to your own OmniBridge server. Open Settings, paste the server URL and an sk-omni- key, then ask anything.',
-        notSet: 'Not set up yet', ready: 'Ready',
+        welcome: 'The agent talks to the NVIDIA server. Open Settings to check the server URL and key, then ask anything.',
+        ready: 'Ready',
         errAuth: 'The server rejected the API key (401/403).',
-        errCors: 'The browser could not reach the server. Check the URL, and allow CORS on the server.',
+        errCors: 'The browser could not reach that server. Browsers cannot call most API servers directly. Leave the API key empty to use the site proxy.',
+        proxyFallback: 'The browser could not call that server directly. The request went through the site proxy instead.',
         errGeneric: 'Request failed: ',
         noTools: 'This model does not accept tools. The agent continues without them.',
         stepLimit: 'Step limit reached. The agent stopped to avoid a loop.',
         emptyReply: 'The server sent an empty reply. Check the model, the account, and the server log.',
-        modelPh: 'gemini-3.6-flash', basePh: 'http://localhost:8000/v1',
+        modelPh: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
         clearChat: 'Clear this conversation?',
       }
     : {
@@ -49,30 +54,26 @@
         input: 'Input', output: 'Output', estimated: 'perkiraan',
         estTitle: 'Perkiraan dari panjang teks (4 karakter per token).',
         realTitle: 'Angka dari server.',
-        needSetup: 'Isi alamat server dan API key dulu.',
-        saved: 'Pengaturan tersimpan.', testing: 'Menguji koneksi…',
-        testOk: (n) => 'Tersambung. ' + n + ' model tersedia.',
-        testFail: (m) => 'Koneksi gagal: ' + m,
+        saved: 'Pengaturan tersimpan.', testing: (w) => 'Menguji koneksi ke ' + w + '…',
+        testOk: (n, w) => 'Tersambung ke ' + w + '. ' + n + ' model tersedia.',
+        testFail: (m, w) => 'Koneksi ke ' + w + ' gagal: ' + m,
         stopped: 'Dihentikan.', newChat: 'Chat baru', thinking: 'Penalaran',
         tool: 'Alat', running: 'Menjalankan…', step: 'Langkah',
-        models: 'Model', model: 'Model', base: 'Alamat server (kompatibel OpenAI)',
-        key: 'API key', keyHint: 'Hanya tersimpan selama tab ini terbuka. Isi lagi setelah halaman dimuat ulang.',
-        system: 'Prompt sistem (opsional)', toolsLabel: 'Izinkan agen memakai alat (kalkulator, waktu, ambil URL)',
-        save: 'Simpan', test: 'Uji koneksi', close: 'Tutup', settings: 'Pengaturan',
         toolsOn: 'Alat aktif. Server bisa menahan stream sampai jawaban selesai.',
         toolsOff: 'Alat mati. Jawaban di-stream langsung.',
         retry: 'Coba lagi',
         failed: 'Balasan ini gagal.',
         keyNeeded: 'API key tidak tersimpan setelah halaman dimuat ulang. Buka Pengaturan dan masukkan kunci lagi untuk melanjutkan.',
-        welcome: 'Agen ini bicara ke server OmniBridge Anda sendiri. Buka Pengaturan, tempel alamat server dan kunci sk-omni, lalu tanya apa saja.',
-        notSet: 'Belum diatur', ready: 'Siap',
+        welcome: 'Agen ini bicara ke server NVIDIA. Buka Pengaturan untuk memeriksa alamat server dan kunci, lalu tanya apa saja.',
+        ready: 'Siap',
         errAuth: 'Server menolak API key (401/403).',
-        errCors: 'Peramban tidak bisa menghubungi server. Periksa alamatnya, dan izinkan CORS di server.',
+        errCors: 'Peramban tidak bisa menghubungi server itu. Peramban tidak bisa memanggil sebagian besar server API langsung. Kosongkan kunci API untuk memakai proxy situs.',
+        proxyFallback: 'Peramban tidak bisa memanggil server itu langsung. Permintaan lewat proxy situs.',
         errGeneric: 'Permintaan gagal: ',
         noTools: 'Model ini tidak menerima alat. Agen lanjut tanpa alat.',
         stepLimit: 'Batas langkah tercapai. Agen berhenti agar tidak berputar.',
         emptyReply: 'Server mengirim balasan kosong. Periksa model, akun, dan log server.',
-        modelPh: 'gemini-3.6-flash', basePh: 'http://localhost:8000/v1',
+        modelPh: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
         clearChat: 'Hapus percakapan ini?',
       };
 
@@ -97,6 +98,35 @@
   const DEFAULT_SYSTEM = isEN
     ? 'You are the OmniBridge agent, a careful assistant. Answer in the language the user writes in. Use the tools when they help: calculate for arithmetic, current_time for dates, fetch_url to read a page. Do not invent tool results. Keep answers short and clear, and use fenced code blocks for code.'
     : 'Anda adalah agen OmniBridge, asisten yang teliti. Jawab dalam bahasa yang dipakai pengguna. Pakai alat bila membantu: calculate untuk hitungan, current_time untuk tanggal, fetch_url untuk membaca halaman. Jangan mengarang hasil alat. Jawab singkat dan jelas, dan pakai blok kode berpagar untuk kode.';
+
+  /* ---------- Agent skill ---------- */
+  // One source: assets/agents.json, shared with the Worker prompt.
+  let AGENT_META = {};
+  let agentKeys = [];
+  const AGENT_STORE = 'omnibridge-active-agent-v1';
+  const agentLang = isEN ? 'en' : 'id';
+
+  const readAgent = () => {
+    let fromUrl = '';
+    try { fromUrl = new URLSearchParams(location.search).get('agent') || ''; } catch { /* URL aneh */ }
+    if (fromUrl && AGENT_META[fromUrl]) return fromUrl;
+    try {
+      const saved = localStorage.getItem(AGENT_STORE);
+      if (saved && AGENT_META[saved]) return saved;
+    } catch { /* mode privat */ }
+    return agentKeys[0] || '';
+  };
+  let activeAgent = '';
+
+  const agentEntry = (key) => AGENT_META[key || activeAgent] || null;
+  const agentLabel = (key) => {
+    const a = agentEntry(key);
+    return a ? (a.name[agentLang] || a.name.id) : '';
+  };
+  const agentSkillText = (key) => {
+    const a = agentEntry(key);
+    return a ? (a.skill[agentLang] || a.skill.id) : null;
+  };
 
   const TOOLS = [
     {
@@ -155,6 +185,8 @@
   const cfgSystem = document.getElementById('cfgSystem');
   const cfgTools = document.getElementById('cfgTools');
   const quickTools = document.getElementById('quickTools');
+  const agentSelect = document.getElementById('agentSelect');
+  const agentLabelEl = document.getElementById('agentLabel');
   const modelList = document.getElementById('modelList');
   const settingsStatus = document.getElementById('settingsStatus');
   const connDot = document.getElementById('connDot');
@@ -176,7 +208,8 @@
 
   /* ---------- Config ---------- */
   const readCfg = () => {
-    const fallback = { baseUrl: 'http://localhost:8000/v1', apiKey: '', model: 'gemini-3.6-flash', system: '', tools: true };
+    // Empty baseUrl/key means: use the site's own /api/chat proxy (secret server-side).
+    const fallback = { baseUrl: NVIDIA_BASE, apiKey: '', model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', system: '', tools: true };
     try {
       const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
       // Kunci API tidak pernah disimpan. Hapus sisa dari versi lama.
@@ -199,11 +232,11 @@
   let cfg = readCfg();
 
   const paintConn = () => {
-    const ready = !!(cfg.baseUrl && cfg.apiKey);
-    if (connText) connText.textContent = ready ? cfg.model + ' · ' + L.ready : L.notSet;
-    if (connDot) connDot.className = 'dot' + (ready ? ' ok' : '');
+    const useProxy = !cfg.baseUrl || !cfg.apiKey;
+    if (connText) connText.textContent = cfg.model + ' · ' + L.ready + (useProxy ? ' (proxy)' : '');
+    if (connDot) connDot.className = 'dot ok';
     if (modelLabel) modelLabel.textContent = cfg.model || L.modelPh;
-    if (endpointLabel) endpointLabel.textContent = cfg.baseUrl || L.basePh;
+    if (endpointLabel) endpointLabel.textContent = useProxy ? '/api/chat (server proxy)' : cfg.baseUrl;
   };
 
   const fillSettings = () => {
@@ -508,31 +541,64 @@
   /* ---------- API ---------- */
   const joinUrl = (base, path) => String(base || '').replace(/\/+$/, '') + path;
 
+  // A JSON error from the proxy (for example the 503 "not configured" reply)
+  // carries a readable message. Show only that message. Any other failure keeps
+  // the HTTP status, so the cause stays visible.
+  const errorText = (status, detail) => {
+    let message = '';
+    try {
+      const data = JSON.parse(detail);
+      message = typeof data.error === 'string' ? data.error : (data.error && data.error.message) || data.message || '';
+    } catch { /* not JSON */ }
+    if (message) return String(message);
+    return 'HTTP ' + status + (detail ? ' — ' + detail.slice(0, 240) : '');
+  };
+
   const request = async (messages, signal) => {
-    const body = { model: cfg.model, messages, stream: true, temperature: 0.7 };
+    const useProxy = !cfg.baseUrl || !cfg.apiKey;
+    const body = { model: cfg.model, stream: true, temperature: 0.7, agent: activeAgent || undefined, lang: isEN ? 'en' : 'id' };
     const useTools = cfg.tools !== false;
     if (useTools) body.tools = TOOLS;
 
-    const send = async (payload) => fetch(joinUrl(cfg.baseUrl, '/chat/completions'), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + cfg.apiKey,
-      },
-      body: JSON.stringify(payload),
-      signal,
-    });
+    if (useProxy) {
+      // The Worker adds the agent system prompt from body.agent.
+      body.messages = messages;
+    } else {
+      // Direct mode: the visitor's own server gets its prompt from this page.
+      const sys = [cfg.system, DEFAULT_SYSTEM].filter(Boolean).join('\n\n');
+      body.messages = [{ role: 'system', content: sys }].concat(messages);
+    }
 
-    let res = await send(body);
+    const send = async (payload, proxyMode) => {
+      const url = proxyMode ? apiUrl('chat') : joinUrl(cfg.baseUrl, '/chat/completions');
+      const headers = proxyMode
+        ? { 'Content-Type': 'application/json' }
+        : { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiKey };
+      return fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal });
+    };
+
+    // Browsers block most API servers (no CORS headers). Fall back to the site
+    // proxy, which holds the key on the server. The Worker drops our system message.
+    let viaProxy = useProxy;
+    let res;
+    try {
+      res = await send(body, viaProxy);
+    } catch (err) {
+      if (viaProxy || !(err instanceof TypeError)) throw err;
+      viaProxy = true;
+      setStatus(L.proxyFallback);
+      res = await send(body, viaProxy);
+    }
+
     if (!res.ok && useTools && (res.status === 400 || res.status === 422)) {
       const detail = await res.text();
       delete body.tools;
-      res = await send(body);
+      res = await send(body, viaProxy);
       if (res.ok) noteNoTools(detail);
     }
     if (!res.ok) {
       const detail = await res.text().catch(() => '');
-      const err = new Error('HTTP ' + res.status + (detail ? ' — ' + detail.slice(0, 240) : ''));
+      const err = new Error(errorText(res.status, detail));
       err.status = res.status;
       throw err;
     }
@@ -707,7 +773,13 @@
     head.className = 'msg-head';
     const who = document.createElement('span');
     who.className = 'msg-who';
-    who.textContent = msg.role === 'user' ? L.whoUser : L.whoBot;
+    if (msg.role === 'user') {
+      who.textContent = L.whoUser;
+    } else {
+      const key = msg.agent || activeAgent;
+      const s = agentSkillText(key);
+      who.textContent = agentLabel(key) ? agentLabel(key) + (s ? ' · ' + s.name : '') : L.whoBot;
+    }
     const count = document.createElement('span');
     count.className = 'msg-tokens';
     count.textContent = fmt(msg.usage ? msg.usage.completion_tokens : est(msg.content)) + ' ' + L.tokens;
@@ -794,12 +866,8 @@
     recomputeBudget();
   };
 
-  const apiMessages = () => {
-    const sys = cfg.system || DEFAULT_SYSTEM;
-    return [{ role: 'system', content: sys }].concat(
-      history.map((m) => ({ role: m.role, content: m.content })),
-    );
-  };
+  // The proxy builds the agent system prompt on the server. Send history only.
+  const apiMessages = () => history.map((m) => ({ role: m.role, content: m.content }));
 
   /* ---------- Kirim ---------- */
   const setBusy = (on) => {
@@ -929,13 +997,13 @@
 
     if (!finalText && !steps.length) {
       setStatus(L.emptyReply, true);
-      history.push({ role: 'assistant', content: '', steps: [], failed: true, error: L.emptyReply });
+      history.push({ role: 'assistant', content: '', steps: [], failed: true, error: L.emptyReply, agent: activeAgent });
       bubble.article.remove();
       addBubble(history[history.length - 1]);
       saveHistory();
       return;
     }
-    history.push({ role: 'assistant', content: finalText, steps, usage: usage || undefined });
+    history.push({ role: 'assistant', content: finalText, steps, usage: usage || undefined, agent: activeAgent });
     bubble.count.textContent = fmt(usage ? usage.completion_tokens : est(finalText)) + ' ' + L.tokens;
     saveHistory();
     recomputeBudget();
@@ -949,7 +1017,7 @@
 
     if (aborted) {
       if (partial || data.length) {
-        history.push({ role: 'assistant', content: partial, steps: data });
+        history.push({ role: 'assistant', content: partial, steps: data, agent: activeAgent });
         saveHistory();
         recomputeBudget();
       } else {
@@ -961,7 +1029,7 @@
 
     const message = friendlyError(err);
     setStatus(message, true);
-    history.push({ role: 'assistant', content: partial, steps: data, failed: true, error: message });
+    history.push({ role: 'assistant', content: partial, steps: data, failed: true, error: message, agent: activeAgent });
     bubble.article.remove();
     addBubble(history[history.length - 1]);
     saveHistory();
@@ -1015,7 +1083,7 @@
     if (busy) return;
     const text = input.value.trim();
     if (!text) { setStatus(L.empty); return; }
-    if (!cfg.baseUrl || !cfg.apiKey) { setStatus(L.needSetup); openSettings(); return; }
+    // No visitor key needed: request() falls back to the same-site /api/chat proxy.
     if (tokensIn + est(text) > LIMIT) { setStatus(L.overIn); return; }
     if (tokensOut >= LIMIT) { setStatus(L.overOut); return; }
 
@@ -1037,13 +1105,26 @@
   const testConnection = async () => {
     const baseUrl = cfgBase.value.trim().replace(/\/+$/, '');
     const apiKey = cfgKey.value.trim();
-    if (!baseUrl || !apiKey) { setSettingsStatus(L.needSetup, 'err'); return; }
+    const useProxy = !baseUrl || !apiKey;
     const btn = document.getElementById('testBtn');
+    // Say which server is tested: the NVIDIA server through the site proxy, or the URL in the field.
+    let where = useProxy ? (isEN ? 'the NVIDIA server' : 'server NVIDIA') : baseUrl;
     btn.disabled = true;
-    setSettingsStatus(L.testing);
+    setSettingsStatus(L.testing(where));
     try {
-      const res = await fetch(joinUrl(baseUrl, '/models'), { headers: { Authorization: 'Bearer ' + apiKey } });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      let throughProxy = useProxy;
+      let res;
+      try {
+        res = throughProxy
+          ? await fetch(apiUrl('models'))
+          : await fetch(joinUrl(baseUrl, '/models'), { headers: { Authorization: 'Bearer ' + apiKey } });
+      } catch (err) {
+        if (throughProxy || !(err instanceof TypeError)) throw err;
+        throughProxy = true;
+        where = isEN ? 'the site proxy' : 'proxy situs';
+        res = await fetch(apiUrl('models'));
+      }
+      if (!res.ok) throw new Error(errorText(res.status, await res.text().catch(() => '')));
       const data = await res.json();
       const models = (data.data || data.models || []).map((m) => m.id || m.name).filter(Boolean);
       if (modelList) {
@@ -1054,11 +1135,11 @@
           modelList.appendChild(opt);
         });
       }
-      setSettingsStatus(L.testOk(models.length), 'ok');
+      setSettingsStatus(L.testOk(models.length, where), 'ok');
       if (models.length && !cfgModel.value.trim()) cfgModel.value = models[0];
     } catch (err) {
       const msg = (err instanceof TypeError || (err && err.name === 'TypeError')) ? L.errCors : (err.message || String(err));
-      setSettingsStatus(L.testFail(msg), 'err');
+      setSettingsStatus(L.testFail(msg, where), 'err');
     } finally {
       btn.disabled = false;
     }
@@ -1133,6 +1214,43 @@
     copyText(input.value, composerCopy);
   });
 
+  /* ---------- Pilih agen ---------- */
+  const loadAgents = async () => {
+    const res = await fetch(agentsUrl, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    AGENT_META = await res.json();
+    agentKeys = Object.keys(AGENT_META);
+    activeAgent = readAgent();
+  };
+
+  const paintAgent = () => {
+    if (agentSelect) {
+      agentSelect.innerHTML = '';
+      agentKeys.forEach((key) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = agentLabel(key);
+        if (key === activeAgent) opt.selected = true;
+        agentSelect.appendChild(opt);
+      });
+      agentSelect.value = activeAgent;
+    }
+    if (agentLabelEl) {
+      const s = agentSkillText();
+      agentLabelEl.textContent = agentLabel() + (s ? ' · ' + s.name : '');
+      agentLabelEl.title = s ? s.summary : '';
+    }
+  };
+
+  if (agentSelect) agentSelect.addEventListener('change', () => {
+    if (busy) { agentSelect.value = activeAgent; return; }
+    activeAgent = agentSelect.value;
+    try { localStorage.setItem(AGENT_STORE, activeAgent); } catch { /* mode privat */ }
+    paintAgent();
+    const s = agentSkillText();
+    if (s) setStatus((isEN ? 'Active agent: ' : 'Agen aktif: ') + agentLabel() + ' — ' + s.name + '. ' + s.summary);
+  });
+
   /* ---------- Awal ---------- */
   try {
     const saved = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
@@ -1147,9 +1265,17 @@
   paintConn();
   paintBudget();
   if (quickTools) quickTools.checked = cfg.tools !== false;
-  replay();
   refreshDraft();
   settingsBtn.setAttribute('aria-expanded', String(!settings.hidden));
+
+  loadAgents().then(() => {
+    paintAgent();
+    replay();
+  }).catch(() => {
+    paintAgent();
+    replay();
+    setStatus(isEN ? 'Agent skills could not load.' : 'Skill agent gagal dimuat.', true);
+  });
   if (!cfg.apiKey) {
     setStatus(history.length ? L.keyNeeded : L.welcome, true);
   }

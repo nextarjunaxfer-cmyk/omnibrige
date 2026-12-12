@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AI Agent — OmniBridge</title>
-<meta name="description" content="OmniBridge AI agent: streaming chat to your own server, with calculator, time, and URL reader tools. 1 million input and output tokens." />
+<meta name="description" content="OmniBridge AI agent: streaming chat to the NVIDIA server, with calculator, time, and URL reader tools. 1 million input and output tokens." />
 <link rel="stylesheet" href="../../assets/styles.css" />
 <link rel="stylesheet" href="../../assets/chat.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
@@ -42,14 +42,16 @@
   <div class="wrap chat-wrap">
     <div class="chat-head">
       <h1>AI <span class="grad">agent</span></h1>
-      <p class="lead">An agent that talks to your OmniBridge server. It can calculate, read the time, and open URLs. The input limit and the output limit are 1,000,000 tokens each.</p>
+      <p class="lead">An agent that talks to the NVIDIA server. It can calculate, read the time, and open URLs. The input limit and the output limit are 1,000,000 tokens each.</p>
       <p class="chat-note"><span class="dot" id="connDot"></span> <span id="connText">Not set up yet</span></p>
     </div>
 
     <section class="chat-panel" aria-label="OmniBridge AI agent">
       <div class="chat-bar">
         <div class="chat-bar-left">
-          <span class="chat-model" id="modelLabel">gemini-3.6-flash</span>
+          <select id="agentSelect" class="chip-btn" aria-label="Active agent" title="Active agent"></select>
+          <span class="chat-ep" id="agentLabel">Recon Lead Agent</span>
+          <span class="chat-model" id="modelLabel">nvidia/nemotron-3-nano-omni-30b-a3b-reasoning</span>
           <span class="chat-ep" id="endpointLabel">http://localhost:8000/v1</span>
         </div>
         <div class="chat-bar-right">
@@ -62,21 +64,40 @@
         <div class="field-grid">
           <label class="field">
             <span>Server URL (OpenAI compatible)</span>
-            <input id="cfgBase" type="url" inputmode="url" placeholder="http://localhost:8000/v1" spellcheck="false" autocomplete="off" required />
+            <input id="cfgBase" type="url" inputmode="url" placeholder="https://integrate.api.nvidia.com/v1" spellcheck="false" autocomplete="off" />
+            <small id="cfgBaseHint">NVIDIA server. Enter an nvapi- key to call it directly, or leave the field empty to use this site's proxy.</small>
           </label>
           <label class="field">
             <span>API key</span>
-            <input id="cfgKey" type="password" placeholder="sk-omni-..." spellcheck="false" autocomplete="off" />
+            <input id="cfgKey" type="password" placeholder="nvapi-..." spellcheck="false" autocomplete="off" />
             <small>Kept only while this tab is open. Enter it again after a page reload.</small>
           </label>
           <label class="field">
             <span>Model</span>
-            <input id="cfgModel" type="text" list="modelList" placeholder="gemini-3.6-flash" spellcheck="false" autocomplete="off" />
-            <datalist id="modelList"></datalist>
+            <input id="cfgModel" type="text" list="modelList" placeholder="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning" spellcheck="false" autocomplete="off" />
+            <datalist id="modelList">
+  <option value="google/gemma-3-12b-it"></option>
+  <option value="google/gemma-3-4b-it"></option>
+  <option value="minimaxai/minimax-m3.1-flash"></option>
+  <option value="mistralai/mistral-large-4-1t-a52b"></option>
+  <option value="moonshotai/kimi-k3.1-pro"></option>
+  <option value="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"></option>
+  <option value="nvidia/nemotron-3-ultra-550b-a55b"></option>
+  <option value="nvidia/nemotron-3.5-bolt-e4b"></option>
+  <option value="nvidia/nemotron-3.5-lightning-30b-a3b"></option>
+  <option value="nvidia/nemotron-3.5-super-vl-120b-a12b"></option>
+  <option value="poolside/laguna-xs-2.1"></option>
+  <option value="stepfun-ai/step-5-preview"></option>
+  <option value="thinkingmachines/inkling-2-mini"></option>
+  <option value="thinkingmachines/inkling-2-small"></option>
+  <option value="z-ai/glm-5.3-flash"></option>
+</datalist>
+
           </label>
           <label class="field">
             <span>System prompt (optional)</span>
             <textarea id="cfgSystem" rows="3" placeholder="Leave empty to use the built-in agent prompt."></textarea>
+            <small>Used only with your own server. Chat through the site proxy always uses the active agent prompt.</small>
           </label>
         </div>
 
@@ -133,7 +154,7 @@
           </div>
         </div>
         <p class="chat-status" id="chatStatus" role="status" aria-live="polite"></p>
-        <p class="composer-hint">The API key is kept only while this tab is open. Chat history stays in this browser. Requests go straight to your OmniBridge server.</p>
+        <p class="composer-hint">The API key is kept only while this tab is open. Chat history stays in this browser. Requests go to the NVIDIA server. Without a key, requests go through this site's proxy.</p>
       </form>
     </section>
   </div>

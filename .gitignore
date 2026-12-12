@@ -1,1 +1,6 @@
 node_modules/
+.venv/
+deploy/assets/
+/skill-*.png
+/chat-agent-*.png
+nvidia-api-key.txt

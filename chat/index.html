@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Agen AI — OmniBridge</title>
-<meta name="description" content="Agen AI OmniBridge: chat streaming ke server Anda sendiri, dengan alat kalkulator, waktu, dan pembaca URL. Batas input dan output 1 juta token." />
+<meta name="description" content="Agen AI OmniBridge: chat streaming ke server NVIDIA, dengan alat kalkulator, waktu, dan pembaca URL. Batas input dan output 1 juta token." />
 <link rel="stylesheet" href="../assets/styles.css" />
 <link rel="stylesheet" href="../assets/chat.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
@@ -42,14 +42,16 @@
   <div class="wrap chat-wrap">
     <div class="chat-head">
       <h1>Agen <span class="grad">AI</span></h1>
-      <p class="lead">Agen yang bicara ke server OmniBridge Anda. Ia bisa menghitung, membaca waktu, dan membuka URL. Batas input dan output masing-masing 1.000.000 token.</p>
+      <p class="lead">Agen yang bicara ke server NVIDIA. Ia bisa menghitung, membaca waktu, dan membuka URL. Batas input dan output masing-masing 1.000.000 token.</p>
       <p class="chat-note"><span class="dot" id="connDot"></span> <span id="connText">Belum diatur</span></p>
     </div>
 
     <section class="chat-panel" aria-label="Agen AI OmniBridge">
       <div class="chat-bar">
         <div class="chat-bar-left">
-          <span class="chat-model" id="modelLabel">gemini-3.6-flash</span>
+          <select id="agentSelect" class="chip-btn" aria-label="Agen aktif" title="Agen aktif"></select>
+          <span class="chat-ep" id="agentLabel">Recon Lead Agent</span>
+          <span class="chat-model" id="modelLabel">nvidia/nemotron-3-nano-omni-30b-a3b-reasoning</span>
           <span class="chat-ep" id="endpointLabel">http://localhost:8000/v1</span>
         </div>
         <div class="chat-bar-right">
@@ -62,21 +64,40 @@
         <div class="field-grid">
           <label class="field">
             <span>Alamat server (kompatibel OpenAI)</span>
-            <input id="cfgBase" type="url" inputmode="url" placeholder="http://localhost:8000/v1" spellcheck="false" autocomplete="off" required />
+            <input id="cfgBase" type="url" inputmode="url" placeholder="https://integrate.api.nvidia.com/v1" spellcheck="false" autocomplete="off" />
+            <small id="cfgBaseHint">Server NVIDIA. Isi kunci nvapi- untuk memanggilnya langsung, atau kosongkan kolom ini untuk memakai proxy situs.</small>
           </label>
           <label class="field">
             <span>API key</span>
-            <input id="cfgKey" type="password" placeholder="sk-omni-..." spellcheck="false" autocomplete="off" />
+            <input id="cfgKey" type="password" placeholder="nvapi-..." spellcheck="false" autocomplete="off" />
             <small>Hanya tersimpan selama tab ini terbuka. Isi lagi setelah halaman dimuat ulang.</small>
           </label>
           <label class="field">
             <span>Model</span>
-            <input id="cfgModel" type="text" list="modelList" placeholder="gemini-3.6-flash" spellcheck="false" autocomplete="off" />
-            <datalist id="modelList"></datalist>
+            <input id="cfgModel" type="text" list="modelList" placeholder="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning" spellcheck="false" autocomplete="off" />
+            <datalist id="modelList">
+  <option value="google/gemma-3-12b-it"></option>
+  <option value="google/gemma-3-4b-it"></option>
+  <option value="minimaxai/minimax-m3.1-flash"></option>
+  <option value="mistralai/mistral-large-4-1t-a52b"></option>
+  <option value="moonshotai/kimi-k3.1-pro"></option>
+  <option value="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"></option>
+  <option value="nvidia/nemotron-3-ultra-550b-a55b"></option>
+  <option value="nvidia/nemotron-3.5-bolt-e4b"></option>
+  <option value="nvidia/nemotron-3.5-lightning-30b-a3b"></option>
+  <option value="nvidia/nemotron-3.5-super-vl-120b-a12b"></option>
+  <option value="poolside/laguna-xs-2.1"></option>
+  <option value="stepfun-ai/step-5-preview"></option>
+  <option value="thinkingmachines/inkling-2-mini"></option>
+  <option value="thinkingmachines/inkling-2-small"></option>
+  <option value="z-ai/glm-5.3-flash"></option>
+</datalist>
+
           </label>
           <label class="field">
             <span>Prompt sistem (opsional)</span>
             <textarea id="cfgSystem" rows="3" placeholder="Kosongkan untuk memakai prompt bawaan agen."></textarea>
+            <small>Hanya dipakai saat memakai server sendiri. Chat lewat proxy situs selalu memakai prompt agent yang aktif.</small>
           </label>
         </div>
 
@@ -133,7 +154,7 @@
           </div>
         </div>
         <p class="chat-status" id="chatStatus" role="status" aria-live="polite"></p>
-        <p class="composer-hint">Kunci API hanya tersimpan selama tab ini terbuka. Riwayat chat tetap di peramban ini. Permintaan dikirim langsung ke server OmniBridge Anda.</p>
+        <p class="composer-hint">Kunci API hanya tersimpan selama tab ini terbuka. Riwayat chat tetap di peramban ini. Permintaan dikirim ke server NVIDIA. Tanpa kunci, permintaan lewat proxy situs ini.</p>
       </form>
     </section>
   </div>
